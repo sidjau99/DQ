@@ -91,6 +91,74 @@
     return null;
   }
 
+  /* Keep Home usable even when a Jellyfin client skips the optional theme CSS.
+     This fallback mirrors section 6 of netflix-elegantfin-jf12.css. */
+  function ensureBillboardStyles(box) {
+    if (document.getElementById('nfHomeBillboardFallback')) return;
+    var outer = getComputedStyle(box);
+    var art = getComputedStyle(box.querySelector('.nfh-art'));
+    if (outer.display === 'flex' && outer.isolation === 'isolate' && art.position === 'absolute') return;
+    var style = document.createElement('style');
+    style.id = 'nfHomeBillboardFallback';
+    style.textContent = `
+#nfHomeBillboard {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-height: clamp(420px, 67vh, 710px);
+  align-items: flex-end;
+  box-sizing: border-box;
+  overflow: hidden;
+  margin: 0 0 clamp(18px, 3vw, 44px);
+  padding: 44px clamp(20px, 4vw, 80px) clamp(58px, 8vh, 82px);
+  color: #fff;
+  background: #141414;
+}
+#nfHomeBillboard .nfh-art {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  background-size: cover;
+  background-position: center 29%;
+  background-repeat: no-repeat;
+}
+#nfHomeBillboard::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: "";
+  background: linear-gradient(90deg, rgb(0 0 0 / .91), rgb(0 0 0 / .40) 49%, transparent 84%),
+              linear-gradient(0deg, #141414 0%, rgb(20 20 20 / .33) 31%, transparent 62%);
+  pointer-events: none;
+}
+#nfHomeBillboard .nfh-copy { max-width: min(100%, 43rem); min-width: 0; }
+#nfHomeBillboard .nfh-kicker { color: #ddd; font-size: .78rem; font-weight: 750; letter-spacing: .16em; text-transform: uppercase; }
+#nfHomeBillboard .nfh-kicker b { font-size: 1.12rem; color: var(--nf-red, #e50914); margin-inline-end: .3em; }
+#nfHomeBillboard h2 { margin: .28em 0 .2em; font-size: clamp(2.15rem, 4.7vw, 4.8rem); line-height: 1.03; font-weight: 850; text-wrap: balance; overflow-wrap: anywhere; }
+#nfHomeBillboard .nfh-meta { margin: .7rem 0; font-size: .9rem; font-weight: 700; }
+#nfHomeBillboard .nfh-overview { margin: .75rem 0 0; color: #eee; max-width: 49ch; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+#nfHomeBillboard p:empty { display: none; }
+#nfHomeBillboard .nfh-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.03rem; }
+#nfHomeBillboard .nfh-actions a { display: inline-flex; align-items: center; gap: .5rem; min-height: 42px; box-sizing: border-box; padding: .45rem 1.1rem; border-radius: .25rem; text-decoration: none; font-weight: 750; }
+#nfHomeBillboard .nfh-play { color: #141414; background: white; }
+#nfHomeBillboard .nfh-info { color: #fff; background: rgb(109 109 110 / .8); }
+#nfHomeBillboard .nfh-play:hover { background: #dedede; }
+#nfHomeBillboard .nfh-info:hover { background: #575757; }
+#nfHomeBillboard .nfh-nav { display: flex; align-items: center; position: absolute; inset-inline-start: clamp(20px, 4vw, 80px); bottom: clamp(9px, 2.5vh, 22px); }
+#nfHomeBillboard .nfh-nav button { position: relative; width: 30px; height: 30px; border: 0; padding: 0; background: transparent; color: #fff; cursor: pointer; }
+#nfHomeBillboard .nfh-dot::before { content: ""; display: block; width: 8px; height: 8px; margin: auto; border-radius: 50%; background: #8c8c8c; }
+#nfHomeBillboard .nfh-dot[aria-current="true"]::before { background: var(--nf-red, #e50914); }
+#nfHomeBillboard :is(button, a):focus-visible { outline: 2px solid white; outline-offset: 2px; }
+@media (max-width: 760px) {
+  #nfHomeBillboard { min-height: clamp(365px, 60vh, 490px); }
+  #nfHomeBillboard .nfh-art { background-position: 61% center; }
+  #nfHomeBillboard::before { background: linear-gradient(0deg, #141414 0%, rgb(20 20 20 / .78) 35%, transparent 92%); }
+  #nfHomeBillboard .nfh-overview { -webkit-line-clamp: 2; }
+}
+`;
+    document.head.appendChild(style);
+  }
+
   function mount(s, slides) {
     var box = document.createElement('section');
     box.id = 'nfHomeBillboard';
@@ -148,6 +216,7 @@
     render(0);
     s.box = box;
     s.host.insertBefore(box, s.host.firstChild);
+    ensureBillboardStyles(box);
     restart();
   }
 
