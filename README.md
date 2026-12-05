@@ -129,3 +129,11 @@ Untuk JS injector (File Transformation / plugin custom JS):
 
 Pakai tag versi (`@v1.1`), bukan `@main`: jsDelivr meng-cache branch sampai 7 hari,
 sedangkan tag bisa di-purge kapan saja lewat `jsdelivr.com/tools/purge`.
+
+## Changelog
+
+- **v1.2** — halaman detail: layout dua kolom dirapikan lewat `netflix.js`
+  (poster 260px, judul/tombol di kanan, tanpa `top:-12.96em`), backdrop fallback
+  lebih terang (`blur(32px) brightness(.72) saturate(1.45)`), badge rating kosong
+  di billboard disembunyikan.
+- **v1.1** — dukungan jellyfin-web 12.x, fallback backdrop poster, dokumen CDN.

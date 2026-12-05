@@ -239,6 +239,82 @@
   }
 
 
+  /* ---------- detail page: layout bersih (tanpa bergantung CSS) ----------
+     jellyfin 12 menaruh poster float dengan top:-12.96em sehingga menimpa
+     hero dan judul, plus .detailPageWrapperContainer min-height:60vh.
+     Di sini kita paksa dua kolom: poster 260px di kiri, judul/tombol di kanan. */
+  function styleDetailPage(page) {
+    if (!page) return;
+    if (window.innerWidth < 768) return;
+    if (page.getAttribute('data-nf-layout') === '1') return;
+
+    var wc = page.querySelector('.detailPageWrapperContainer');
+    var pc = page.querySelector('.detailPagePrimaryContainer');
+    var ribbon = page.querySelector('.detailRibbon');
+    var imgc = null;
+    var containers = page.querySelectorAll('.detailImageContainer');
+    for (var ci = 0; ci < containers.length; ci++) {
+      if (containers[ci].querySelector('.card') && containers[ci].getClientRects().length) {
+        imgc = containers[ci];
+        break;
+      }
+    }
+    var logo = page.querySelector('.detailLogo');
+
+    if (wc) {
+      wc.style.minHeight = '0';
+      wc.style.display = 'block';
+    }
+
+    if (pc) {
+      pc.style.display = 'flex';
+      pc.style.alignItems = 'center';
+      pc.style.gap = '34px';
+      pc.style.padding = '18px 4vw 0';
+      pc.style.background = 'transparent';
+    }
+
+    if (imgc) {
+      imgc.style.flex = '0 0 260px';
+      imgc.style.width = '260px';
+      imgc.style.maxWidth = '260px';
+      var card = imgc.querySelector('.card');
+      if (card) {
+        card.style.position = 'relative';
+        card.style.cssFloat = 'none';
+        card.style.top = '0';
+        card.style.left = '0';
+        card.style.width = '260px';
+        card.style.maxWidth = '260px';
+        card.style.maxHeight = '390px';
+        card.style.margin = '0';
+        card.style.zIndex = '3';
+      }
+    }
+
+    if (ribbon) {
+      ribbon.style.flex = '1 1 auto';
+      ribbon.style.minWidth = '0';
+      ribbon.style.margin = '0';
+      ribbon.style.height = 'auto';
+      ribbon.style.padding = '0';
+      ribbon.style.background = 'transparent';
+    }
+
+    if (logo) {
+      logo.style.width = '280px';
+      logo.style.height = '110px';
+      logo.style.top = '26px';
+      logo.style.left = '4vw';
+      logo.style.right = 'auto';
+    }
+
+    var prim = page.querySelector('.detailPagePrimaryContent');
+    if (prim) prim.style.paddingLeft = '4vw';
+
+    page.setAttribute('data-nf-layout', '1');
+  }
+
   /* ---------- detail page: isi backdrop kalau item tidak punya ----------
      Struktur jellyfin-web 12.x:
        #itemDetailPage > #itemBackdrop (40vh) + .detailLogo
@@ -282,6 +358,8 @@
     var id = detailId();
     if (!id) return;
 
+    styleDetailPage(page);
+
     /* sudah kita isi untuk item ini */
     if (bd.getAttribute('data-nf-patched') === id) {
       var mine = bd.getAttribute('data-nf-url') || '';
@@ -317,7 +395,7 @@
         bd.style.backgroundPosition = 'center 22%';
         bd.style.backgroundSize = 'cover';
         /* inline juga, supaya tetap bagus walau CSS versi lama belum diganti */
-        bd.style.filter = 'blur(26px) brightness(.42) saturate(1.15)';
+        bd.style.filter = 'blur(32px) brightness(.72) saturate(1.45)';
         bd.style.transform = 'scale(1.1)';
         bd.style.transformOrigin = 'center top';
         page.classList.add('nf-fallback-backdrop');

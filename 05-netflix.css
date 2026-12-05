@@ -702,7 +702,7 @@ body {
 
 /* backdrop isian JS: diblur supaya poster portrait tidak terlihat melar */
 #itemDetailPage.nf-fallback-backdrop .itemBackdrop {
-  filter: blur(26px) brightness(.42) saturate(1.15);
+  filter: blur(32px) brightness(.72) saturate(1.45);
   transform: scale(1.1);
   transform-origin: center top;
 }
@@ -725,4 +725,9 @@ body {
 #itemDetailPage .detailPagePrimaryContainer,
 #itemDetailPage .detailRibbon {
   background: transparent !important;
+}
+
+/* badge rating kosong di billboard jangan tampil sebagai kotak abu-abu */
+.nf-bb-age:empty {
+  display: none !important;
 }
