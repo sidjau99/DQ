@@ -1,7 +1,7 @@
 /* Netflix look for Jellyfin 12 — ElegantFin edition
    Paste this entire file into Custom CSS. Do not combine with 05-netflix.css.
-   Includes an optional movie-detail layout activated by netflix-movie-detail.js.
-   Home, libraries, and actor pages keep their ElegantFin layout. */
+   Keeps the original ElegantFin detail layout. The optional
+   netflix-home-billboard.js adds a featured carousel only on Home. */
 
 @import url("https://cdn.jsdelivr.net/gh/lscambo13/ElegantFin@main/Theme/ElegantFin-jellyfin-theme-build-latest-minified.css");
 @import url("https://cdn.jsdelivr.net/gh/lscambo13/ElegantFin@main/Theme/assets/add-ons/media-bar-plugin-support-latest-min.css");
@@ -188,250 +188,58 @@ body:not(:has(> .videoPlayerContainer)) #itemDetailPage .itemBackdrop[data-nf-pe
   #slides-container .dot { transition: none; }
 }
 
-/* 6. Netflix-style movie landing page. Scope to Movie; no DOM reparenting. */
-:root:not(.layout-tv) #itemDetailPage[data-nf-movie] {
-  --nf-movie-gutter: clamp(16px, 3.7vw, 72px);
-  --nf-movie-inner: clamp(16px, 3.5vw, 62px);
-  --nf-movie-top: max(12px, calc(var(--ef12-appBarHeight, 4rem) + 12px));
-  --nf-movie-hero: clamp(460px, 59vh, 690px);
-  --nf-movie-card: #242424;
-  --itemTitleVisibility: block;
+/* 6. Standalone Home carousel; no selectors on movie or actor pages. */
+#nfHomeBillboard {
   position: relative;
   isolation: isolate;
-  padding-top: var(--nf-movie-top) !important;
-}
-
-:root:not(.layout-tv) #itemDetailPage[data-nf-movie]:not([data-nf-movie-art]):not(:has(> .itemBackdrop:is([style*="background-image: url("], [data-src]))) {
-  --nf-movie-hero: clamp(330px, 43vh, 520px);
-}
-
-:root:not(.layout-tv) #itemDetailPage[data-nf-movie] > .itemBackdrop {
-  position: absolute;
-  inset: var(--nf-movie-top) var(--nf-movie-gutter) auto;
-  width: auto;
-  height: var(--nf-movie-hero);
-  box-sizing: border-box;
-  margin: 0 !important;
-  padding: 0;
-  z-index: -1;
-  border: 1px solid rgba(255, 255, 255, .13);
-  border-radius: clamp(10px, 1.5vw, 24px);
-  overflow: hidden;
-  background-color: #212020;
-  background-attachment: initial;
-  background-position: center 32%;
-  background-repeat: no-repeat;
-  background-size: cover;
-  animation: none;
-  mask: none;
-  -webkit-mask: none;
-}
-
-:root:not(.layout-tv) #itemDetailPage[data-nf-movie-art] > .itemBackdrop {
-  background-image: none;
-}
-
-:root:not(.layout-tv) body:not(:has(> .videoPlayerContainer)) #itemDetailPage[data-nf-movie-art] > .itemBackdrop::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  width: auto;
-  height: auto;
-  background: var(--nf-movie-art) center 30% / cover no-repeat;
-  pointer-events: none;
-}
-
-:root:not(.layout-tv) body:not(:has(> .videoPlayerContainer)) #itemDetailPage[data-nf-movie-art="Primary"] > .itemBackdrop::before {
-  inset: -22px;
-  filter: blur(20px) brightness(.72);
-}
-
-:root:not(.layout-tv) #itemDetailPage[data-nf-movie] > .itemBackdrop::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(90deg, rgb(0 0 0 / .79), rgb(0 0 0 / .28) 55%, transparent 84%),
-              linear-gradient(0deg, rgb(0 0 0 / .88), rgb(0 0 0 / .22) 52%, transparent 77%);
-}
-
-:root:not(.layout-tv) #itemDetailPage[data-nf-movie] > .detailLogo {
-  display: none;
-}
-
-:root.layout-desktop #itemDetailPage[data-nf-movie] > .detailLogo:not(.hide):is([style*="background-image: url("], [data-src]) {
-  display: block;
-  position: absolute;
-  inset: calc(var(--nf-movie-top) + var(--nf-movie-hero) - 240px) auto auto calc(var(--nf-movie-gutter) + var(--nf-movie-inner));
-  width: clamp(180px, 27vw, 380px);
-  height: 95px;
-  margin: 0;
-  transform: none;
-  background-position: left center;
-  background-repeat: no-repeat;
-  background-size: contain;
-  z-index: 1;
-  pointer-events: none;
-}
-
-:root:not(.layout-tv) #itemDetailPage[data-nf-movie] > .detailPageWrapperContainer {
-  position: relative;
-  display: block;
-  margin: 0;
-  padding: 0;
-  min-height: 0;
-  background: transparent;
-}
-
-:root:not(.layout-tv) #itemDetailPage[data-nf-movie] .detailPagePrimaryContainer {
-  display: block;
-  position: relative;
-  padding: 0;
-  margin: 0;
-}
-
-:root:not(.layout-tv) #itemDetailPage[data-nf-movie] .detailPagePrimaryContainer > .detailImageContainer,
-:root:not(.layout-tv) #itemDetailPage[data-nf-movie] .detailRibbon .infoWrapper > .detailImageContainer {
-  display: none;
-}
-
-:root:not(.layout-tv) #itemDetailPage[data-nf-movie] .detailPagePrimaryContainer > .detailRibbon {
-  position: relative;
   display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  align-items: flex-start;
-  gap: 10px;
-  width: auto;
-  height: auto;
-  min-height: var(--nf-movie-hero);
-  margin: 0 var(--nf-movie-gutter);
-  padding: clamp(100px, 17vh, 175px) var(--nf-movie-inner) clamp(22px, 4.2vh, 44px);
+  min-height: clamp(420px, 67vh, 710px);
+  align-items: flex-end;
   box-sizing: border-box;
-  text-align: start;
-}
-
-:root:not(.layout-tv) #itemDetailPage[data-nf-movie] .detailRibbon .infoWrapper {
-  display: block;
-  flex: none;
-  min-width: 0;
-  max-width: min(100%, 42rem);
-  padding: 0;
-  text-align: start;
-}
-
-:root:not(.layout-tv) #itemDetailPage[data-nf-movie] .detailRibbon .nameContainer {
-  align-items: flex-start;
-}
-
-:root:not(.layout-tv) #itemDetailPage[data-nf-movie] .detailRibbon h1.itemName {
-  font-size: clamp(1.9rem, 4vw, 3.4rem);
-  padding: 0;
-  margin: 0 0 .5rem;
-  text-shadow: 0 3px 16px #000;
-}
-
-:root.layout-desktop #itemDetailPage[data-nf-movie]:has(> .detailLogo:not(.hide):is([style*="background-image: url("], [data-src])) .detailRibbon h1.itemName {
-  font-size: clamp(1.3rem, 2vw, 1.75rem);
-  margin-bottom: .4rem;
-}
-
-:root:not(.layout-tv) #itemDetailPage[data-nf-movie] .detailRibbon .itemMiscInfo {
-  justify-content: flex-start;
-  text-align: start;
-}
-
-:root:not(.layout-tv) #itemDetailPage[data-nf-movie] .detailRibbon .mainDetailButtons:not(.hide) {
-  flex-wrap: wrap;
-  justify-content: flex-start;
-  padding: 0;
-  margin: 0;
-  max-width: 100%;
-}
-
-:root:not(.layout-tv) #itemDetailPage[data-nf-movie] .detailRibbon .btnPlay.detailButton {
-  flex: none;
-  background: #ca0812;
-  border-color: #ca0812;
-  border-radius: 2rem;
+  overflow: hidden;
+  margin: 0 0 clamp(18px, 3vw, 44px);
+  padding: 44px clamp(20px, 4vw, 80px) clamp(58px, 8vh, 82px);
   color: #fff;
+  background: #141414;
 }
-
-:root:not(.layout-tv) #itemDetailPage[data-nf-movie] .detailRibbon .btnPlay.detailButton:hover {
-  background: #e50914;
-  border-color: #e50914;
+#nfHomeBillboard .nfh-art {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  background-size: cover;
+  background-position: center 29%;
+  background-repeat: no-repeat;
 }
-
-:root:not(.layout-tv) #itemDetailPage[data-nf-movie] :is(.detailPagePrimaryContent, .detailPageSecondaryContainer) {
-  width: min(calc(100% - 2 * var(--nf-movie-gutter)), 80rem);
-  max-width: none;
-  box-sizing: border-box;
-  margin-inline: auto;
-  padding-inline: 0 !important;
+#nfHomeBillboard::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: "";
+  background: linear-gradient(90deg, rgb(0 0 0 / .91), rgb(0 0 0 / .40) 49%, transparent 84%),
+              linear-gradient(0deg, #141414 0%, rgb(20 20 20 / .33) 31%, transparent 62%);
+  pointer-events: none;
 }
-
-:root:not(.layout-tv) #itemDetailPage[data-nf-movie] .detailPagePrimaryContent {
-  padding-top: clamp(20px, 3vw, 44px);
+#nfHomeBillboard .nfh-copy { max-width: min(100%, 43rem); min-width: 0; }
+#nfHomeBillboard .nfh-kicker { color: #ddd; font-size: .78rem; font-weight: 750; letter-spacing: .16em; text-transform: uppercase; }
+#nfHomeBillboard .nfh-kicker b { font-size: 1.12rem; color: var(--nf-red); margin-inline-end: .3em; }
+#nfHomeBillboard h2 { margin: .28em 0 .2em; font-size: clamp(2.15rem, 4.7vw, 4.8rem); line-height: 1.03; font-weight: 850; text-wrap: balance; overflow-wrap: anywhere; }
+#nfHomeBillboard .nfh-meta { margin: .7rem 0; font-size: .9rem; font-weight: 700; }
+#nfHomeBillboard .nfh-overview { margin: .75rem 0 0; color: #eee; max-width: 49ch; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+#nfHomeBillboard p:empty { display: none; }
+#nfHomeBillboard .nfh-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.03rem; }
+#nfHomeBillboard .nfh-actions a { display: inline-flex; align-items: center; gap: .5rem; min-height: 42px; box-sizing: border-box; padding: .45rem 1.1rem; border-radius: .25rem; text-decoration: none; font-weight: 750; }
+#nfHomeBillboard .nfh-play { color: #141414; background: white; }
+#nfHomeBillboard .nfh-info { color: #fff; background: rgb(109 109 110 / .8); }
+#nfHomeBillboard .nfh-play:hover { background: #dedede; }
+#nfHomeBillboard .nfh-info:hover { background: #575757; }
+#nfHomeBillboard .nfh-nav { display: flex; align-items: center; position: absolute; inset-inline-start: clamp(20px, 4vw, 80px); bottom: clamp(9px, 2.5vh, 22px); }
+#nfHomeBillboard .nfh-nav button { position: relative; width: 30px; height: 30px; border: 0; padding: 0; background: transparent; color: #fff; cursor: pointer; }
+#nfHomeBillboard .nfh-dot::before { content: ""; display: block; width: 8px; height: 8px; margin: auto; border-radius: 50%; background: #8c8c8c; }
+#nfHomeBillboard .nfh-dot[aria-current="true"]::before { background: var(--nf-red); }
+#nfHomeBillboard :is(button, a):focus-visible { outline: 2px solid white; outline-offset: 2px; }
+@media (max-width: 760px) {
+  #nfHomeBillboard { min-height: clamp(365px, 60vh, 490px); }
+  #nfHomeBillboard .nfh-art { background-position: 61% center; }
+  #nfHomeBillboard::before { background: linear-gradient(0deg, #141414 0%, rgb(20 20 20 / .78) 35%, transparent 92%); }
+  #nfHomeBillboard .nfh-overview { -webkit-line-clamp: 2; }
 }
-
-:root:not(.layout-tv) #itemDetailPage[data-nf-movie] .detailPagePrimaryContent > .detailSection {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(12px, 1.8vw, 24px);
-  margin: 0;
-}
-
-:root:not(.layout-tv) #itemDetailPage[data-nf-movie] .detailSection > :is(.detailSectionContent, .trackSelections, .itemDetailsGroup):not(.hide) {
-  min-width: 0;
-  margin: 0;
-  padding: clamp(16px, 2vw, 28px);
-  background: var(--nf-movie-card);
-  border: 1px solid rgba(255, 255, 255, .09);
-  border-radius: 12px;
-}
-
-:root:not(.layout-tv) #itemDetailPage[data-nf-movie] .detailSection > .detailSectionContent {
-  grid-column: 1 / -1;
-  display: block;
-  min-height: 0;
-  order: 0;
-}
-
-:root:not(.layout-tv) #itemDetailPage[data-nf-movie] .detailSection > :is(.trackSelections, .itemDetailsGroup):not(.hide) {
-  grid-column: auto;
-  order: 1;
-}
-
-:root:not(.layout-tv) #itemDetailPage[data-nf-movie] .detailSection > :is(.recordingFields, .nextUpSection, #listChildrenCollapsible) {
-  grid-column: 1 / -1;
-}
-
-:root:not(.layout-tv) #itemDetailPage[data-nf-movie] .detailSectionContent .overview {
-  max-width: 80ch;
-  color: #e9e9e9;
-  line-height: 1.55;
-}
-
-:root:not(.layout-tv) #itemDetailPage[data-nf-movie] .detailPageSecondaryContainer {
-  padding-top: clamp(14px, 2vw, 28px);
-  gap: clamp(20px, 3vw, 38px);
-}
-
-:root:not(.layout-tv) #itemDetailPage[data-nf-movie] :is(#similarCollapsible, #specialsCollapsible) .cardScalable {
-  border-radius: .6rem;
-}
-
-/* Override the companion's mobile-only sticky backdrop offset. */
-:root.layout-mobile body:has(.MuiAppBar-root) #itemDetailPage[data-nf-movie] > .itemBackdrop {
-  top: var(--nf-movie-top);
-  box-sizing: border-box;
-  margin-top: 0 !important;
-  padding: 0;
-}
-
-@media (max-width: 740px) {
-  :root:not(.layout-tv) #itemDetailPage[data-nf-movie] { --nf-movie-hero: clamp(340px, 61vh, 470px); }
-  :root:not(.layout-tv) #itemDetailPage[data-nf-movie] .detailPagePrimaryContent > .detailSection { grid-template-columns: minmax(0, 1fr); }
-  :root.layout-desktop #itemDetailPage[data-nf-movie] > .detailLogo:not(.hide):is([style*="background-image: url("], [data-src]) { display: none; }
-}
-
