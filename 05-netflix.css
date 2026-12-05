@@ -674,111 +674,55 @@ body {
   .nf-rank { font-size: 38px; bottom: 34px; }
 }
 
-/* ---------- 15. halaman detail tanpa backdrop ----------
-   Jellyfin tetap menyisakan ruang hero walau item tidak punya backdrop,
-   sehingga terlihat sebagai bidang hitam kosong. Blok ini mengisi ruang itu
-   dengan gradasi sinematik dan merapikan logo/poster. */
+/* ---------- 15. halaman detail (jellyfin-web 12.x) ----------
+   #itemDetailPage > #itemBackdrop (40vh) + .detailLogo
+   > .detailPageWrapperContainer > .detailPagePrimaryContainer
+   Poster desktop: .detailImageContainer .card { float:left; width:25vw;
+   top:-12.96em } -> memang ditarik naik menimpa backdrop.
+   Kalau item tidak punya Backdrop, netflix.js mengisi #itemBackdrop
+   dengan poster yang diblur (class .nf-fallback-backdrop). */
+
+/* latar halaman: gradasi tipis, bukan hitam rata */
 .backgroundContainer {
   background:
-    radial-gradient(65% 50% at 72% 0%, rgba(229, 9, 20, 0.16), transparent 62%),
-    radial-gradient(70% 60% at 18% 8%, #1c1c22 0%, transparent 62%),
+    radial-gradient(65% 50% at 72% 0%, rgba(229, 9, 20, .10), transparent 62%),
+    radial-gradient(70% 60% at 18% 8%, #1a1a20 0%, transparent 60%),
     linear-gradient(180deg, #0c0c0f 0%, #141414 72%) !important;
-  background-color: #0c0c0f !important;
 }
 
-/* logo jangan melayang jauh di atas judul */
-.detailLogo,
-img.detailLogo {
-  max-height: 120px !important;
-  max-width: 46% !important;
-  margin: 0 0 12px !important;
-  align-self: flex-start !important;
-  position: static !important;
+/* scrim bawah backdrop supaya judul tetap terbaca */
+#itemDetailPage .itemBackdrop::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 72%;
+  background: linear-gradient(to top, #141414 0%, rgba(20, 20, 20, .72) 40%, rgba(20, 20, 20, 0) 100%);
+  pointer-events: none;
 }
 
-/* poster tidak raksasa dan tidak menabrak panel info */
-.detailImageContainer {
-  width: 240px !important;
-  max-width: 32vw !important;
-  flex: 0 0 auto !important;
+/* backdrop isian JS: diblur supaya poster portrait tidak terlihat melar */
+#itemDetailPage.nf-fallback-backdrop .itemBackdrop {
+  filter: blur(26px) brightness(.42) saturate(1.15);
+  transform: scale(1.1);
+  transform-origin: center top;
 }
 
-.detailImageContainer img,
-.detailImage {
-  width: 100% !important;
-  height: auto !important;
-  max-height: 360px !important;
-  object-fit: contain !important;
-}
-
-/* buang pita abu-abu di belakang judul */
-.detailPageInfo {
-  background: transparent !important;
-}
-
-/* rapatkan hero: kurangi ruang kosong di atas poster */
-.detailPagePrimaryContainer {
-  padding-top: 96px !important;
-  min-height: 0 !important;
-}
-
-/* pelengkap: pastikan wrapper tidak menyisakan tinggi warisan */
-.detailPageWrapperContainer {
-  padding-top: 0 !important;
-}
-
-.detailPagePrimaryContainer {
-  height: auto !important;
-}
-
-/* ============================================================
-   16. DETAIL PAGE HARD FIX (specificity #itemDetailPage)
-   Jellyfin memakai selector ber-ID untuk halaman detail, jadi
-   rule class-only di atas bisa kalah. Ini yang menang.
-   ============================================================ */
-#itemDetailPage .detailPageWrapperContainer,
-#itemDetailPage .detailPagePrimaryContainer {
-  min-height: 0 !important;
-  height: auto !important;
-  padding-top: 0 !important;
-}
-
-#itemDetailPage .detailPagePrimaryContainer {
-  display: flex !important;
-  flex-wrap: wrap !important;
-  align-items: flex-start !important;
-  gap: 24px !important;
-  padding: 84px 3.5vw 0 !important;
-  background:
-    radial-gradient(120% 80% at 50% 0%, #262626 0%, #141414 55%, #0d0d0d 100%) !important;
-}
-
-/* logo: kecilkan, jangan absolute di tengah */
+/* logo: batasi supaya tidak menutupi separuh hero */
 #itemDetailPage .detailLogo {
-  position: static !important;
-  display: block !important;
-  flex: 1 0 100% !important;
-  max-height: 110px !important;
-  max-width: 320px !important;
-  margin: 0 0 4px 0 !important;
+  width: 22vw;
+  height: 12vh;
+  top: 9vh;
+  right: 24vw;
+  background-size: contain;
 }
 
-#itemDetailPage .detailImageContainer {
-  width: 240px !important;
-  flex: 0 0 240px !important;
-  margin: 0 !important;
+/* jangan biarkan wrapper menyisakan 60vh kosong saat konten pendek */
+#itemDetailPage .detailPageWrapperContainer {
+  min-height: 0 !important;
 }
 
-#itemDetailPage .detailImageContainer img {
-  width: 100% !important;
-  max-height: 360px !important;
-  object-fit: contain !important;
-  border-radius: 6px !important;
-}
-
-#itemDetailPage .detailPageInfo {
+/* pita abu-abu di belakang judul hilang */
+#itemDetailPage .detailPagePrimaryContainer,
+#itemDetailPage .detailRibbon {
   background: transparent !important;
-  padding: 0 0 0 8px !important;
-  flex: 1 1 320px !important;
-  min-width: 0 !important;
 }

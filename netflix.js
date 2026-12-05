@@ -238,6 +238,109 @@
     });
   }
 
+
+  /* ---------- detail page: isi backdrop kalau item tidak punya ----------
+     Struktur jellyfin-web 12.x:
+       #itemDetailPage > #itemBackdrop (40vh) + .detailLogo
+       > .detailPageWrapperContainer > .detailPagePrimaryContainer
+     Kalau item tidak punya Backdrop, hero 40vh tetap ada tapi hitam.
+     Kita isi dengan poster yang diblur supaya tidak jadi lubang hitam. */
+  function detailId() {
+    var h = window.location.hash || '';
+    var m = h.match(/[?&]id=([a-zA-Z0-9]+)/);
+    return m ? m[1] : null;
+  }
+
+  function bgUrl(el) {
+    if (!el) return '';
+    var inline = el.style && el.style.backgroundImage ? el.style.backgroundImage : '';
+    if (inline && inline !== 'none') return inline;
+    try {
+      var v = window.getComputedStyle(el).backgroundImage || '';
+      return v === 'none' ? '' : v;
+    } catch (e) { return ''; }
+  }
+
+  function clearFallback(page, bd) {
+    if (bd) {
+      bd.style.filter = '';
+      bd.style.transform = '';
+      bd.style.transformOrigin = '';
+      bd.removeAttribute('data-nf-patched');
+      bd.removeAttribute('data-nf-url');
+      bd.removeAttribute('data-nf-checking');
+    }
+    if (page) page.classList.remove('nf-fallback-backdrop');
+  }
+
+  function ensureDetailBackdrop() {
+    var page = document.getElementById('itemDetailPage');
+    if (!page) return;
+    var bd = document.getElementById('itemBackdrop');
+    if (!bd) return;
+
+    var id = detailId();
+    if (!id) return;
+
+    /* sudah kita isi untuk item ini */
+    if (bd.getAttribute('data-nf-patched') === id) {
+      var mine = bd.getAttribute('data-nf-url') || '';
+      var now = bgUrl(bd);
+      /* kalau URL-nya sudah bukan punya kita, Jellyfin sudah pasang yang asli */
+      if (mine && now && now.indexOf(mine) === -1) {
+        clearFallback(page, bd);
+        return;
+      }
+      page.classList.add('nf-fallback-backdrop');
+      return;
+    }
+
+    /* Jellyfin sudah memasang backdrop asli -> jangan disentuh */
+    if (bgUrl(bd)) { clearFallback(page, bd); return; }
+
+    /* sedang menunggu API untuk item ini */
+    if (bd.getAttribute('data-nf-checking') === id) return;
+    bd.setAttribute('data-nf-checking', id);
+
+    try {
+      api().getItem(userId(), id).then(function (item) {
+        bd.removeAttribute('data-nf-checking');
+        if (!item) return;
+
+        /* punya backdrop sendiri: biarkan Jellyfin yang pasang */
+        if (item.BackdropImageTags && item.BackdropImageTags.length) return;
+
+        var url = imageFor(item);
+        bd.setAttribute('data-nf-patched', id);
+        bd.setAttribute('data-nf-url', url);
+        bd.style.backgroundImage = 'url("' + url + '")';
+        bd.style.backgroundPosition = 'center 22%';
+        bd.style.backgroundSize = 'cover';
+        /* inline juga, supaya tetap bagus walau CSS versi lama belum diganti */
+        bd.style.filter = 'blur(26px) brightness(.42) saturate(1.15)';
+        bd.style.transform = 'scale(1.1)';
+        bd.style.transformOrigin = 'center top';
+        page.classList.add('nf-fallback-backdrop');
+
+        /* kalau Jellyfin menyusul memasang backdrop asli, lepas efek blur */
+        var tries = 0;
+        var watch = window.setInterval(function () {
+          var now = bgUrl(bd);
+          if (now && now.indexOf(url) === -1) {
+            clearFallback(page, bd);
+            window.clearInterval(watch);
+            return;
+          }
+          if (++tries > 20) window.clearInterval(watch);
+        }, 200);
+      }).catch(function () {
+        bd.removeAttribute('data-nf-checking');
+      });
+    } catch (e) {
+      bd.removeAttribute('data-nf-checking');
+    }
+  }
+
   /* ---------- Top 10 numbering ---------- */
   function markTopTen() {
     if (!CFG.topTen) return;
@@ -266,6 +369,7 @@
   function refresh() {
     buildBillboard();
     markTopTen();
+    ensureDetailBackdrop();
   }
 
   when(function () { return window.ApiClient && api().getCurrentUserId(); }, function () {
@@ -283,4 +387,3 @@
     });
   }, 60, 500);
 })();
-//（注：内容由AI生成）
