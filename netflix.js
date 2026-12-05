@@ -248,9 +248,15 @@
     if (window.innerWidth < 768) return;
     if (page.getAttribute('data-nf-layout') === '1') return;
 
+    var imp = function (el, prop, val) {
+      if (el) el.style.setProperty(prop, val, 'important');
+    };
+
     var wc = page.querySelector('.detailPageWrapperContainer');
     var pc = page.querySelector('.detailPagePrimaryContainer');
     var ribbon = page.querySelector('.detailRibbon');
+    var logo = page.querySelector('.detailLogo');
+
     var imgc = null;
     var containers = page.querySelectorAll('.detailImageContainer');
     for (var ci = 0; ci < containers.length; ci++) {
@@ -259,58 +265,66 @@
         break;
       }
     }
-    var logo = page.querySelector('.detailLogo');
 
     if (wc) {
-      wc.style.minHeight = '0';
-      wc.style.display = 'block';
+      imp(wc, 'min-height', '0');
+      imp(wc, 'display', 'block');
     }
 
     if (pc) {
-      pc.style.display = 'flex';
-      pc.style.alignItems = 'center';
-      pc.style.gap = '34px';
-      pc.style.padding = '18px 4vw 0';
-      pc.style.background = 'transparent';
+      imp(pc, 'display', 'flex');
+      imp(pc, 'align-items', 'center');
+      imp(pc, 'gap', '36px');
+      imp(pc, 'padding', '18px 4vw 0');
+      imp(pc, 'background', 'transparent');
+      imp(pc, 'overflow', 'visible');
     }
 
     if (imgc) {
-      imgc.style.flex = '0 0 260px';
-      imgc.style.width = '260px';
-      imgc.style.maxWidth = '260px';
+      imp(imgc, 'flex', '0 0 260px');
+      imp(imgc, 'width', '260px');
+      imp(imgc, 'max-width', '260px');
       var card = imgc.querySelector('.card');
       if (card) {
-        card.style.position = 'relative';
-        card.style.cssFloat = 'none';
-        card.style.top = '0';
-        card.style.left = '0';
-        card.style.width = '260px';
-        card.style.maxWidth = '260px';
-        card.style.maxHeight = '390px';
-        card.style.margin = '0';
-        card.style.zIndex = '3';
+        imp(card, 'position', 'relative');
+        imp(card, 'float', 'none');
+        imp(card, 'top', '0');
+        imp(card, 'left', '0');
+        imp(card, 'width', '260px');
+        imp(card, 'max-width', '260px');
+        imp(card, 'max-height', '390px');
+        imp(card, 'margin', '0');
+        imp(card, 'z-index', '3');
+        var poster = card.querySelector('img');
+        if (poster) {
+          imp(poster, 'width', '100%');
+          imp(poster, 'height', 'auto');
+          imp(poster, 'max-height', '390px');
+          imp(poster, 'object-fit', 'contain');
+        }
       }
     }
 
     if (ribbon) {
-      ribbon.style.flex = '1 1 auto';
-      ribbon.style.minWidth = '0';
-      ribbon.style.margin = '0';
-      ribbon.style.height = 'auto';
-      ribbon.style.padding = '0';
-      ribbon.style.background = 'transparent';
+      imp(ribbon, 'flex', '1 1 0%');
+      imp(ribbon, 'width', '100%');
+      imp(ribbon, 'min-width', '0');
+      imp(ribbon, 'margin', '0');
+      imp(ribbon, 'height', 'auto');
+      imp(ribbon, 'padding', '0');
+      imp(ribbon, 'background', 'transparent');
     }
 
     if (logo) {
-      logo.style.width = '280px';
-      logo.style.height = '110px';
-      logo.style.top = '26px';
-      logo.style.left = '4vw';
-      logo.style.right = 'auto';
+      imp(logo, 'width', '280px');
+      imp(logo, 'height', '110px');
+      imp(logo, 'top', '26px');
+      imp(logo, 'left', '4vw');
+      imp(logo, 'right', 'auto');
     }
 
     var prim = page.querySelector('.detailPagePrimaryContent');
-    if (prim) prim.style.paddingLeft = '4vw';
+    if (prim) imp(prim, 'padding-left', '4vw');
 
     page.setAttribute('data-nf-layout', '1');
   }
@@ -385,19 +399,17 @@
         bd.removeAttribute('data-nf-checking');
         if (!item) return;
 
-        /* punya backdrop sendiri: biarkan Jellyfin yang pasang */
-        if (item.BackdropImageTags && item.BackdropImageTags.length) return;
-
+        var hasBd = item.BackdropImageTags && item.BackdropImageTags.length;
         var url = imageFor(item);
         bd.setAttribute('data-nf-patched', id);
         bd.setAttribute('data-nf-url', url);
         bd.style.backgroundImage = 'url("' + url + '")';
         bd.style.backgroundPosition = 'center 22%';
         bd.style.backgroundSize = 'cover';
-        /* inline juga, supaya tetap bagus walau CSS versi lama belum diganti */
-        bd.style.filter = 'blur(32px) brightness(.72) saturate(1.45)';
-        bd.style.transform = 'scale(1.1)';
-        bd.style.transformOrigin = 'center top';
+        /* poster diblur hanya kalau memang tidak ada backdrop asli */
+        bd.style.filter = hasBd ? '' : 'blur(32px) brightness(.72) saturate(1.45)';
+        bd.style.transform = hasBd ? '' : 'scale(1.1)';
+        bd.style.transformOrigin = hasBd ? '' : 'center top';
         page.classList.add('nf-fallback-backdrop');
 
         /* kalau Jellyfin menyusul memasang backdrop asli, lepas efek blur */

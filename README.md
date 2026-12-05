@@ -137,3 +137,8 @@ sedangkan tag bisa di-purge kapan saja lewat `jsdelivr.com/tools/purge`.
   lebih terang (`blur(32px) brightness(.72) saturate(1.45)`), badge rating kosong
   di billboard disembunyikan.
 - **v1.1** — dukungan jellyfin-web 12.x, fallback backdrop poster, dokumen CDN.
+
+- **v1.3** — kalau item punya Backdrop asli, JS memakai gambar itu tanpa blur
+  (tidak bergantung pada setting "Backdrops" di Display); poster diblur hanya
+  untuk item yang benar-benar tidak punya backdrop. Lebar `.detailRibbon`
+  dipaksa `flex:1 1 0%` supaya judul tidak kolaps ke lebar 0.
