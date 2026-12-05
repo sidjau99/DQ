@@ -163,7 +163,8 @@
     var box = document.createElement('section');
     box.id = 'nfHomeBillboard';
     box.setAttribute('aria-label', 'Pilihan dari koleksi');
-    box.innerHTML = '<div class="nfh-art" aria-hidden="true"></div><div class="nfh-copy">' +
+    box.style.touchAction = 'pan-y pinch-zoom';
+    box.innerHTML = '<div class="nfh-art" aria-hidden="true"></div><div class="nfh-art" aria-hidden="true"></div><div class="nfh-copy">' +
       '<div class="nfh-kicker"><b aria-hidden="true">N</b> <span></span></div><h2></h2><p class="nfh-meta"></p><p class="nfh-overview"></p>' +
       '<div class="nfh-actions"><a class="nfh-play">▶ <span>Play</span></a><a class="nfh-info">ⓘ <span>More Info</span></a></div></div>' +
       '<div class="nfh-nav" aria-label="Kontrol carousel"></div>';
@@ -178,10 +179,33 @@
     var nav = q('.nfh-nav'), play = q('.nfh-play'), info = q('.nfh-info');
     nav.style.zIndex = '2';
     var pause;
+    var layers = box.querySelectorAll('.nfh-art'), front = 0, fade = null, copyFade = null;
+    var copy = q('.nfh-copy'), rendered = false;
+    var gesture = null, ignoreClicksUntil = 0;
+    layers[1].style.opacity = '0';
+    function showArtwork(url) {
+      var image = 'url(' + JSON.stringify(url) + ')';
+      if (!rendered) { layers[front].style.backgroundImage = image; return; }
+      if (fade) { fade.cancel(); fade = null; }
+      if (copyFade) { copyFade.cancel(); copyFade = null; }
+      var current = layers[front];
+      front = 1 - front;
+      var incoming = layers[front];
+      current.style.zIndex = '-3';
+      incoming.style.zIndex = '-2';
+      incoming.style.opacity = '1';
+      incoming.style.backgroundImage = image;
+      if (!motion.matches && typeof incoming.animate === 'function') {
+        fade = incoming.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 650, easing: 'ease-in-out' });
+        copyFade = copy.animate([{ opacity: 0.25 }, { opacity: 1 }], { duration: 360, easing: 'ease-out' });
+      }
+    }
     function render(i) {
+      if (rendered && index === i) return;
       index = i;
       var slide = slides[i], item = slide.item;
-      q('.nfh-art').style.backgroundImage = 'url(' + JSON.stringify(slide.url) + ')';
+      showArtwork(slide.url);
+      rendered = true;
       q('.nfh-kicker span').textContent = item.Type === 'Series' ? 'Serial' : 'Film';
       q('h2').textContent = item.Name;
       var duration = item.RunTimeTicks ? Math.round(item.RunTimeTicks / 600000000) + 'm' : '';
@@ -200,7 +224,7 @@
     function restart() {
       clearInterval(s.timer);
       if (!paused && slides.length > 1) s.timer = setInterval(function () {
-        if (active(s) && !document.hidden && !hovering && !box.contains(document.activeElement)) render((index + 1) % slides.length);
+        if (active(s) && !document.hidden && !hovering && !gesture && !box.contains(document.activeElement)) render((index + 1) % slides.length);
       }, 8000);
     }
     if (slides.length > 1) {
@@ -218,6 +242,34 @@
       function label() { pause.textContent = paused ? '▶' : 'Ⅱ'; pause.setAttribute('aria-label', paused ? 'Putar slide otomatis' : 'Jeda slide otomatis'); }
       pause.addEventListener('click', function () { paused = !paused; label(); restart(); });
       label(); nav.appendChild(pause);
+    }
+    if (slides.length > 1) {
+      box.addEventListener('pointerdown', function (ev) {
+        if (ev.pointerType !== 'touch' || !ev.isPrimary) return;
+        ignoreClicksUntil = 0;
+        if (ev.target.closest('.nfh-actions, .nfh-nav')) return;
+        gesture = { id: ev.pointerId, x: ev.clientX, y: ev.clientY };
+      });
+      box.addEventListener('pointerup', function (ev) {
+        if (!gesture || gesture.id !== ev.pointerId) return;
+        var dx = ev.clientX - gesture.x, dy = ev.clientY - gesture.y;
+        gesture = null;
+        if (Math.max(Math.abs(dx), Math.abs(dy)) > 12) ignoreClicksUntil = Date.now() + 450;
+        var threshold = Math.min(72, Math.max(40, box.clientWidth * 0.10));
+        if (Math.abs(dx) >= threshold && Math.abs(dx) > 1.25 * Math.abs(dy)) {
+          render((index + (dx < 0 ? 1 : -1) + slides.length) % slides.length);
+          restart();
+        }
+      });
+      box.addEventListener('pointercancel', function (ev) {
+        if (gesture && gesture.id === ev.pointerId) gesture = null;
+      });
+      backdropLink.addEventListener('click', function (ev) {
+        if (ev.detail !== 0 && Date.now() < ignoreClicksUntil) {
+          ev.preventDefault();
+          ev.stopPropagation();
+        }
+      });
     }
     box.addEventListener('mouseenter', function () { hovering = true; });
     box.addEventListener('mouseleave', function () { hovering = false; });
