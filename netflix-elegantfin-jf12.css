@@ -1,0 +1,188 @@
+/* Netflix look for Jellyfin 12 — ElegantFin edition
+   Paste this entire file into Custom CSS. Do not combine with 05-netflix.css.
+   This overlay leaves ElegantFin's page positioning and native controls intact. */
+
+@import url("https://cdn.jsdelivr.net/gh/lscambo13/ElegantFin@main/Theme/ElegantFin-jellyfin-theme-build-latest-minified.css");
+@import url("https://cdn.jsdelivr.net/gh/lscambo13/ElegantFin@main/Theme/assets/add-ons/media-bar-plugin-support-latest-min.css");
+@import url("https://cdn.jsdelivr.net/gh/mihaif7/elegantfin-jf12@main/Theme/ElegantFin-jf12-modern-latest.css");
+@import url("https://cdn.jsdelivr.net/gh/mihaif7/elegantfin-jf12@main/Theme/assets/add-ons/classic-navbar-latest.css");
+
+/* 1. Colors shared by legacy Jellyfin and the JF12 companion. */
+:root,
+:root[data-theme="light"] {
+  color-scheme: dark;
+  --nf-bg: #141414;
+  --nf-panel: #232323;
+  --nf-red: #e50914;
+  --nf-red-hover: #f6121d;
+  --nf-white: #fff;
+  --nf-muted: #b3b3b3;
+  --nf-edge: rgba(255, 255, 255, .18);
+
+  --darkerGradientPoint: var(--nf-bg);
+  --darkerGradientPointAlpha: rgba(20, 20, 20, .9);
+  --lighterGradientPoint: var(--nf-panel);
+  --lighterGradientPointAlpha: rgba(35, 35, 35, .94);
+  --gradientPointAlpha: rgba(20, 20, 20, .35);
+  --backgroundGradient: var(--nf-bg);
+  --cardBackgroundGradient: #1e1e1e;
+  --headerColor: var(--nf-bg);
+  --headerBackground: var(--nf-bg);
+  --headerColorGradient: linear-gradient(180deg, rgb(0 0 0 / .78), transparent);
+  --headerColorGradientAlt: var(--headerColorGradient);
+  --appBarColor: var(--nf-bg);
+  --appBarBorder: none;
+  --appBarSeamlessBlur: none;
+  --drawerColor: #181818;
+  --borderColor: var(--nf-edge);
+  --darkerBorderColor: #303030;
+  --lighterBorderColor: rgba(255, 255, 255, .26);
+  --selectorBackgroundColor: #2b2b2b;
+  --selectorBackgroundColorAlpha: rgba(43, 43, 43, .75);
+  --tableBodyColor: #1e1e1e;
+  --textColor: #f1f1f1;
+  --dimTextColor: var(--nf-muted);
+  --fullContrastColor: var(--nf-white);
+  --zeroContrastColor: #141414;
+  --accentColor: var(--nf-red);
+  --accentHoverColor: var(--nf-red-hover);
+  --semiTransparentAccentColor: rgba(229, 9, 20, .2);
+  --highlightOutlineColor: var(--nf-white);
+  --checkboxCheckedBgColor: var(--nf-red);
+  --btnPlayColor: var(--nf-white);
+  --btnPlayBorderColor: var(--nf-white);
+  --btnMiniPlayColor: var(--nf-white);
+  --btnMiniPlayBorderColor: var(--nf-white);
+  --btnSubmitColor: #c11119;
+  --btnSubmitBorderColor: #c11119;
+  --cardResumeProgressColor: var(--nf-red);
+  --osdSeekBarPlayedColor: var(--nf-red);
+  --hoverTabBackgroundColor: #ededed;
+  --largerRadius: .375rem;
+  --largeRadius: .3rem;
+  --smallRadius: .25rem;
+  --smallerRadius: .2rem;
+  --ef12-navRadius: .25rem;
+  --ef12-surfaceRadius: .375rem;
+  --ef12-navPillBackground: transparent;
+  --artistPageBackground: transparent;
+  --artistTitleVisibility: block;
+  --itemBackdropMask: linear-gradient(to bottom, #000 56%, transparent 100%);
+  --ef12-mediaBarScrim:
+    linear-gradient(to right, rgb(0 0 0 / .83), rgb(0 0 0 / .42) 40%, transparent 76%),
+    linear-gradient(to top, #141414, rgb(20 20 20 / .2) 39%, transparent 65%);
+}
+
+/* 2. Navigation; preserve the classic server/library menu and icons. */
+.MuiAppBar-root .MuiButton-text:not(.MuiButtonGroup-grouped):has(.MuiButton-startIcon > img) {
+  color: #ff3943;
+  font-weight: 800;
+  letter-spacing: .015em;
+}
+
+.MuiAppBar-root .MuiButton-textPrimary:not(.MuiButtonGroup-grouped),
+.sectionTabs .emby-tab-button-active {
+  background: transparent !important;
+  color: var(--nf-white) !important;
+  box-shadow: inset 0 -2px var(--nf-red);
+  border-radius: 0;
+  font-weight: 700;
+}
+
+/* 3. Artwork and rows: change appearance, not card dimensions. */
+.sectionTitle, .sectionTitleTextButton > :is(h1, h2, h3) {
+  color: var(--nf-white);
+  font-weight: 750;
+}
+
+:is(.homeSectionsContainer, .itemsContainer) .cardScalable {
+  box-shadow: none;
+}
+
+.itemLinearProgress .MuiLinearProgress-bar {
+  opacity: 1;
+}
+
+:is(.itemProgressBarForeground, .itemLinearProgress .MuiLinearProgress-bar) {
+  background-color: var(--nf-red);
+}
+
+/* 4. Film and actor detail pages. No flex/grid reset or JS DOM moves. */
+#itemDetailPage .nameContainer > :is(h1.itemName, h1.parentName) {
+  font-size: clamp(1.75rem, 3.2vw, 3.25rem);
+  line-height: 1.12;
+  font-weight: 800;
+  letter-spacing: -.025em;
+  overflow-wrap: anywhere;
+}
+
+#itemDetailPage .nameContainer > :is(h1.itemName, h1.parentName) a {
+  font-weight: inherit;
+}
+
+#itemDetailPage .detailRibbon .btnPlay.detailButton {
+  border-radius: .25rem;
+  border-color: var(--nf-white);
+  background-color: var(--nf-white);
+  color: #141414;
+  font-weight: 750;
+}
+
+#itemDetailPage .detailRibbon .btnPlay.detailButton:hover {
+  background-color: #dedede;
+  border-color: #dedede;
+}
+
+#itemDetailPage:has(.detailImageContainer .person) .itemBackdrop {
+  background-size: cover;
+  background-position: center 28%;
+}
+
+/* Optional actor-banner.js supplies this property only after the image loads.
+   Do not override the companion's playback-specific backdrop rule. */
+body:not(:has(> .videoPlayerContainer)) #itemDetailPage .itemBackdrop[data-nf-person-art] {
+  background-image: var(--nf-person-art) !important;
+}
+
+/* 5. Media Bar: ElegantFin/JF12 still decides where the billboard sits. */
+#slides-container .slide {
+  border-radius: .25rem;
+  border-color: transparent;
+}
+
+#slides-container .slide .backdrop-overlay {
+  background-image: var(--ef12-mediaBarScrim);
+}
+
+#slides-container .play-button {
+  color: #141414 !important;
+  background: var(--nf-white) !important;
+  border: 1px solid transparent;
+  border-radius: .25rem;
+  font-weight: 750;
+}
+
+#slides-container .play-button:hover {
+  background: #ddd !important;
+}
+
+#slides-container .detail-button {
+  color: #fff !important;
+  background: rgba(109, 109, 110, .8) !important;
+  border: 1px solid transparent;
+  border-radius: .25rem;
+  font-weight: 700;
+}
+
+#slides-container .detail-button:hover {
+  background: rgba(109, 109, 110, .58) !important;
+}
+
+#slides-container .dot.active {
+  background-color: var(--nf-red) !important;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #slides-container .dot { transition: none; }
+}
