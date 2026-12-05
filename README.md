@@ -142,3 +142,7 @@ sedangkan tag bisa di-purge kapan saja lewat `jsdelivr.com/tools/purge`.
   (tidak bergantung pada setting "Backdrops" di Display); poster diblur hanya
   untuk item yang benar-benar tidak punya backdrop. Lebar `.detailRibbon`
   dipaksa `flex:1 1 0%` supaya judul tidak kolaps ke lebar 0.
+
+- **v1.4** — blur hanya menempel pada backdrop hasil fallback (`data-nf-blur`),
+  backdrop asli tetap tajam; layout detail diterapkan ulang tiap refresh supaya
+  tidak hilang kalau Jellyfin merender ulang blok info.

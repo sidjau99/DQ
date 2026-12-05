@@ -246,7 +246,6 @@
   function styleDetailPage(page) {
     if (!page) return;
     if (window.innerWidth < 768) return;
-    if (page.getAttribute('data-nf-layout') === '1') return;
 
     var imp = function (el, prop, val) {
       if (el) el.style.setProperty(prop, val, 'important');
@@ -359,6 +358,7 @@
       bd.removeAttribute('data-nf-patched');
       bd.removeAttribute('data-nf-url');
       bd.removeAttribute('data-nf-checking');
+      bd.removeAttribute('data-nf-blur');
     }
     if (page) page.classList.remove('nf-fallback-backdrop');
   }
@@ -383,7 +383,7 @@
         clearFallback(page, bd);
         return;
       }
-      page.classList.add('nf-fallback-backdrop');
+      if (bd.getAttribute('data-nf-blur') === '1') page.classList.add('nf-fallback-backdrop');
       return;
     }
 
@@ -397,12 +397,14 @@
     try {
       api().getItem(userId(), id).then(function (item) {
         bd.removeAttribute('data-nf-checking');
+      bd.removeAttribute('data-nf-blur');
         if (!item) return;
 
         var hasBd = item.BackdropImageTags && item.BackdropImageTags.length;
         var url = imageFor(item);
         bd.setAttribute('data-nf-patched', id);
         bd.setAttribute('data-nf-url', url);
+        bd.setAttribute('data-nf-blur', hasBd ? '0' : '1');
         bd.style.backgroundImage = 'url("' + url + '")';
         bd.style.backgroundPosition = 'center 22%';
         bd.style.backgroundSize = 'cover';
@@ -410,7 +412,11 @@
         bd.style.filter = hasBd ? '' : 'blur(32px) brightness(.72) saturate(1.45)';
         bd.style.transform = hasBd ? '' : 'scale(1.1)';
         bd.style.transformOrigin = hasBd ? '' : 'center top';
-        page.classList.add('nf-fallback-backdrop');
+        if (hasBd) {
+          page.classList.remove('nf-fallback-backdrop');
+        } else {
+          page.classList.add('nf-fallback-backdrop');
+        }
 
         /* kalau Jellyfin menyusul memasang backdrop asli, lepas efek blur */
         var tries = 0;
@@ -425,9 +431,11 @@
         }, 200);
       }).catch(function () {
         bd.removeAttribute('data-nf-checking');
+      bd.removeAttribute('data-nf-blur');
       });
     } catch (e) {
       bd.removeAttribute('data-nf-checking');
+      bd.removeAttribute('data-nf-blur');
     }
   }
 
