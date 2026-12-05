@@ -168,8 +168,15 @@
       '<div class="nfh-actions"><a class="nfh-play">▶ <span>Play</span></a><a class="nfh-info">ⓘ <span>More Info</span></a></div></div>' +
       '<div class="nfh-nav" aria-label="Kontrol carousel"></div>';
     var q = function (sel) { return box.querySelector(sel); };
+    var backdropLink = document.createElement('a');
+    backdropLink.className = 'nfh-backdrop-link';
+    backdropLink.style.cssText = 'position:absolute;inset:0;z-index:1;cursor:pointer;outline-offset:-4px';
+    box.insertBefore(backdropLink, q('.nfh-copy'));
+    // The scrim and image stay behind the link; controls remain independently clickable.
+    Object.assign(q('.nfh-actions').style, { position: 'relative', zIndex: '2' });
     var index = 0, paused = motion.matches, hovering = false, dots = [];
     var nav = q('.nfh-nav'), play = q('.nfh-play'), info = q('.nfh-info');
+    nav.style.zIndex = '2';
     var pause;
     function render(i) {
       index = i;
@@ -181,7 +188,8 @@
       var score = Number(item.CommunityRating) > 0 ? '★ ' + Number(item.CommunityRating).toFixed(1) : '';
       q('.nfh-meta').textContent = [item.ProductionYear, item.OfficialRating, duration, score].filter(Boolean).join('  ·  ');
       q('.nfh-overview').textContent = item.Overview || '';
-      play.href = info.href = detail(s, item);
+      backdropLink.href = play.href = info.href = detail(s, item);
+      backdropLink.setAttribute('aria-label', 'Buka detail: ' + item.Name);
       dots.forEach(function (dot, k) { dot.setAttribute('aria-current', k === i ? 'true' : 'false'); });
     }
     play.addEventListener('click', function (event) {
