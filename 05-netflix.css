@@ -730,3 +730,5 @@ img.detailLogo {
 .detailPagePrimaryContainer {
   height: auto !important;
 }
+
+.detailLogo { display: none !important; }
