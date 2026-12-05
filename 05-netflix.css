@@ -731,3 +731,45 @@ body {
 .nf-bb-age:empty {
   display: none !important;
 }
+
+/* header detail versi netflix.js */
+.nf-head {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0 0 0 4px;
+}
+
+.nf-title {
+  margin: 0 0 12px;
+  font-size: clamp(28px, 3vw, 46px);
+  line-height: 1.05;
+  font-weight: 800;
+  color: #fff;
+}
+
+.nf-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  font-size: 15px;
+  color: #dcdcdc;
+}
+
+.nf-meta .nf-chip {
+  border: 1px solid rgba(255, 255, 255, .45);
+  border-radius: 2px;
+  padding: 1px 6px;
+  font-size: 13px;
+  color: #fff;
+}
+
+.nf-meta .nf-score {
+  color: #46d369;
+  font-weight: 700;
+}
+
+.nf-head .mainDetailButtons {
+  margin-top: 20px;
+  justify-content: flex-start;
+}

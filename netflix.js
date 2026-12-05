@@ -243,6 +243,45 @@
      jellyfin 12 menaruh poster float dengan top:-12.96em sehingga menimpa
      hero dan judul, plus .detailPageWrapperContainer min-height:60vh.
      Di sini kita paksa dua kolom: poster 260px di kiri, judul/tombol di kanan. */
+  /* ---------- detail page: header versi kita sendiri ----------
+     Judul/meta dari Jellyfin ter-clip oleh layout ribbon-nya, jadi kita
+     bangun blok header sendiri dan pindahkan tombol Play ke dalamnya. */
+  var detailCache = {};
+
+  function buildDetailHead(page, item) {
+    if (!page || !item || !item.Name) return;
+    if (window.innerWidth < 768) return;
+    if (page.querySelector('.nf-head')) return;
+
+    var pc = page.querySelector('.detailPagePrimaryContainer');
+    var ribbon = page.querySelector('.detailRibbon');
+    if (!pc || !ribbon) return;
+
+    var head = document.createElement('div');
+    head.className = 'nf-head';
+
+    var title = document.createElement('h1');
+    title.className = 'nf-title';
+    title.textContent = item.Name;
+    head.appendChild(title);
+
+    var meta = document.createElement('div');
+    meta.className = 'nf-meta';
+    var bits = [];
+    if (item.ProductionYear) bits.push('<span>' + item.ProductionYear + '</span>');
+    if (item.RunTimeTicks) bits.push('<span>' + Math.round(item.RunTimeTicks / 600000000) + 'm</span>');
+    if (item.OfficialRating) bits.push('<span class="nf-chip">' + item.OfficialRating + '</span>');
+    if (item.CommunityRating) bits.push('<span class="nf-score">★ ' + Number(item.CommunityRating).toFixed(1) + '</span>');
+    meta.innerHTML = bits.join('');
+    head.appendChild(meta);
+
+    var buttons = ribbon.querySelector('.mainDetailButtons');
+    if (buttons) head.appendChild(buttons);
+
+    pc.appendChild(head);
+    ribbon.style.setProperty('display', 'none', 'important');
+  }
+
   function styleDetailPage(page) {
     if (!page) return;
     if (window.innerWidth < 768) return;
@@ -291,6 +330,7 @@
         imp(card, 'left', '0');
         imp(card, 'width', '260px');
         imp(card, 'max-width', '260px');
+        imp(card, 'min-width', '0');
         imp(card, 'max-height', '390px');
         imp(card, 'margin', '0');
         imp(card, 'z-index', '3');
@@ -387,69 +427,74 @@
 
     styleDetailPage(page);
 
-    /* sudah kita isi untuk item ini */
-    if (bd.getAttribute('data-nf-patched') === id) {
-      var mine = bd.getAttribute('data-nf-url') || '';
-      var now = bgUrl(bd);
-      /* kalau URL-nya sudah bukan punya kita, Jellyfin sudah pasang yang asli */
-      if (mine && now && now.indexOf(mine) === -1) {
-        clearFallback(page, bd);
-        return;
-      }
-      if (bd.getAttribute('data-nf-blur') === '1') page.classList.add('nf-fallback-backdrop');
+    if (page.getAttribute('data-nf-id') !== id) {
+      page.setAttribute('data-nf-id', id);
+      detailCache[id] = null;
+    }
+
+    var item = detailCache[id];
+    if (item) {
+      buildDetailHead(page, item);
+      applyDetailBackdrop(page, bd, item, id);
       return;
     }
 
-    /* Jellyfin sudah memasang backdrop asli -> jangan disentuh */
-    if (bgUrl(bd)) { clearFallback(page, bd); return; }
-
-    /* sedang menunggu API untuk item ini */
     if (bd.getAttribute('data-nf-checking') === id) return;
     bd.setAttribute('data-nf-checking', id);
 
     try {
-      api().getItem(userId(), id).then(function (item) {
+      api().getItem(userId(), id).then(function (it) {
         bd.removeAttribute('data-nf-checking');
-      bd.removeAttribute('data-nf-blur');
-        if (!item) return;
-
-        var hasBd = item.BackdropImageTags && item.BackdropImageTags.length;
-        var url = imageFor(item);
-        bd.setAttribute('data-nf-patched', id);
-        bd.setAttribute('data-nf-url', url);
-        bd.setAttribute('data-nf-blur', hasBd ? '0' : '1');
-        bd.style.backgroundImage = 'url("' + url + '")';
-        bd.style.backgroundPosition = 'center 22%';
-        bd.style.backgroundSize = 'cover';
-        /* poster diblur hanya kalau memang tidak ada backdrop asli */
-        bd.style.filter = hasBd ? '' : 'blur(32px) brightness(.72) saturate(1.45)';
-        bd.style.transform = hasBd ? '' : 'scale(1.1)';
-        bd.style.transformOrigin = hasBd ? '' : 'center top';
-        if (hasBd) {
-          page.classList.remove('nf-fallback-backdrop');
-        } else {
-          page.classList.add('nf-fallback-backdrop');
-        }
-
-        /* kalau Jellyfin menyusul memasang backdrop asli, lepas efek blur */
-        var tries = 0;
-        var watch = window.setInterval(function () {
-          var now = bgUrl(bd);
-          if (now && now.indexOf(url) === -1) {
-            clearFallback(page, bd);
-            window.clearInterval(watch);
-            return;
-          }
-          if (++tries > 20) window.clearInterval(watch);
-        }, 200);
+        if (!it) return;
+        detailCache[id] = it;
+        buildDetailHead(page, it);
+        applyDetailBackdrop(page, bd, it, id);
       }).catch(function () {
         bd.removeAttribute('data-nf-checking');
-      bd.removeAttribute('data-nf-blur');
       });
     } catch (e) {
       bd.removeAttribute('data-nf-checking');
-      bd.removeAttribute('data-nf-blur');
     }
+  }
+
+  function applyDetailBackdrop(page, bd, item, id) {
+    if (bd.getAttribute('data-nf-patched') === id) {
+      var mine = bd.getAttribute('data-nf-url') || '';
+      var now = bgUrl(bd);
+      if (mine && now && now.indexOf(mine) === -1) { clearFallback(page, bd); return; }
+      if (bd.getAttribute('data-nf-blur') === '1') page.classList.add('nf-fallback-backdrop');
+      return;
+    }
+
+    if (bgUrl(bd)) { clearFallback(page, bd); return; }
+
+    var hasBd = item.BackdropImageTags && item.BackdropImageTags.length;
+    var url = imageFor(item);
+
+    bd.setAttribute('data-nf-patched', id);
+    bd.setAttribute('data-nf-url', url);
+    bd.setAttribute('data-nf-blur', hasBd ? '0' : '1');
+
+    bd.style.backgroundImage = 'url("' + url + '")';
+    bd.style.backgroundPosition = 'center 25%';
+    bd.style.backgroundSize = 'cover';
+    bd.style.filter = hasBd ? '' : 'blur(32px) brightness(.72) saturate(1.45)';
+    bd.style.transform = hasBd ? '' : 'scale(1.1)';
+    bd.style.transformOrigin = hasBd ? '' : 'center top';
+
+    if (hasBd) page.classList.remove('nf-fallback-backdrop');
+    else page.classList.add('nf-fallback-backdrop');
+
+    var tries = 0;
+    var watch = window.setInterval(function () {
+      var cur = bgUrl(bd);
+      if (cur && cur.indexOf(url) === -1) {
+        clearFallback(page, bd);
+        window.clearInterval(watch);
+        return;
+      }
+      if (++tries > 20) window.clearInterval(watch);
+    }, 200);
   }
 
   /* ---------- Top 10 numbering ---------- */

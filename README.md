@@ -150,3 +150,7 @@ sedangkan tag bisa di-purge kapan saja lewat `jsdelivr.com/tools/purge`.
 - **v1.5** — `.detailRibbon` tidak lagi `flex-basis:0` (yang membuat `.infoWrapper`
   selebar 0 dan judul ter-clip); `.infoWrapper` jadi `flex:0 0 auto` dan
   `.itemName` diizinkan wrap.
+
+- **v1.6** — header detail dibangun sendiri oleh JS (`.nf-head`): judul, tahun,
+  durasi, rating, skor, dan tombol Play dipindah ke sana; `.detailRibbon`
+  bawaan disembunyikan. Ini menghindari clipping layout ribbon Jellyfin.
