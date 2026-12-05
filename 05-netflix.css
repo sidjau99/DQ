@@ -673,4 +673,60 @@ body {
   .nf-bb-age { display: none; }
   .nf-rank { font-size: 38px; bottom: 34px; }
 }
-/* （注：内容由AI生成） */
+
+/* ---------- 15. halaman detail tanpa backdrop ----------
+   Jellyfin tetap menyisakan ruang hero walau item tidak punya backdrop,
+   sehingga terlihat sebagai bidang hitam kosong. Blok ini mengisi ruang itu
+   dengan gradasi sinematik dan merapikan logo/poster. */
+.backgroundContainer {
+  background:
+    radial-gradient(65% 50% at 72% 0%, rgba(229, 9, 20, 0.16), transparent 62%),
+    radial-gradient(70% 60% at 18% 8%, #1c1c22 0%, transparent 62%),
+    linear-gradient(180deg, #0c0c0f 0%, #141414 72%) !important;
+  background-color: #0c0c0f !important;
+}
+
+/* logo jangan melayang jauh di atas judul */
+.detailLogo,
+img.detailLogo {
+  max-height: 120px !important;
+  max-width: 46% !important;
+  margin: 0 0 12px !important;
+  align-self: flex-start !important;
+  position: static !important;
+}
+
+/* poster tidak raksasa dan tidak menabrak panel info */
+.detailImageContainer {
+  width: 240px !important;
+  max-width: 32vw !important;
+  flex: 0 0 auto !important;
+}
+
+.detailImageContainer img,
+.detailImage {
+  width: 100% !important;
+  height: auto !important;
+  max-height: 360px !important;
+  object-fit: contain !important;
+}
+
+/* buang pita abu-abu di belakang judul */
+.detailPageInfo {
+  background: transparent !important;
+}
+
+/* rapatkan hero: kurangi ruang kosong di atas poster */
+.detailPagePrimaryContainer {
+  padding-top: 96px !important;
+  min-height: 0 !important;
+}
+
+/* pelengkap: pastikan wrapper tidak menyisakan tinggi warisan */
+.detailPageWrapperContainer {
+  padding-top: 0 !important;
+}
+
+.detailPagePrimaryContainer {
+  height: auto !important;
+}
