@@ -1,4 +1,4 @@
-/* Jellyfin Web 12: featured carousel for Home only. No detail-page hooks. */
+/* Jellyfin Web 12: Home carousel for up to five top-rated movies from this year and the previous two. */
 (function () {
   'use strict';
   if (window.__nfElegantFinHomeBillboard) return;
@@ -36,7 +36,7 @@
   }
 
   function getArtwork(client, item) {
-    if (!item || !/^(Movie|Series)$/.test(item.Type) || !item.Name || !item.Id) return null;
+    if (!item || item.Type !== 'Movie' || !item.Name || !item.Id) return null;
     var choices = [];
     if (item.BackdropImageTags && item.BackdropImageTags[0]) choices.push({ type: 'Backdrop', tag: item.BackdropImageTags[0], index: 0 });
     if (item.ImageTags && item.ImageTags.Thumb) choices.push({ type: 'Thumb', tag: item.ImageTags.Thumb });
@@ -59,25 +59,57 @@
   }
 
   async function collect(s) {
-    var seen = new Set();
-    var ids = Array.from(s.host.querySelectorAll('.card[data-id][data-type="Movie"], .card[data-id][data-type="Series"]')).map(function (card) { return card.dataset.id; }).filter(function (id) {
-      if (!id || seen.has(id)) return false;
-      seen.add(id); return true;
-    }).slice(0, 8);
-    var items = await Promise.all(ids.map(async function (id) {
-      try { return await s.client.getItem(s.user, id); } catch (_) { return null; }
-    }));
-    if (!active(s)) return [];
-    var slides = (await Promise.all(items.map(function (item) { return getArtwork(s.client, item); }))).filter(Boolean);
-    if (slides.length < 5 && active(s) && typeof s.client.getItems === 'function') {
-      try {
-        var result = await s.client.getItems(s.user, { IncludeItemTypes: 'Movie,Series', Recursive: true, Fields: 'Overview', SortBy: 'DateCreated', SortOrder: 'Descending', Limit: 12, ImageTypeLimit: 1, EnableImageTypes: 'Backdrop,Thumb' });
-        if (!active(s)) return [];
-        var candidates = (result.Items || []).filter(function (item) { return !seen.has(item.Id); }).slice(0, 6);
-        slides = slides.concat((await Promise.all(candidates.map(function (item) { return getArtwork(s.client, item); }))).filter(Boolean));
-      } catch (_) { /* Existing Home titles can still be shown. */ }
+    var now = new Date();
+    var year = now.getFullYear();
+    var firstYear = year - 2;
+    var today = year + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+    var seen = new Set(), top = [], start = 0, limit = 100;
+    var options = {
+      IncludeItemTypes: 'Movie', Years: [year, year - 1, firstYear].join(','), Recursive: true,
+      Fields: 'Overview', SortBy: 'CommunityRating,ProductionYear,PremiereDate,SortName', SortOrder: 'Descending',
+      Limit: limit, ImageTypeLimit: 1, EnableImageTypes: 'Backdrop,Thumb', EnableTotalRecordCount: true
+    };
+    function rank(a, b) {
+      return b.rating - a.rating || b.release.localeCompare(a.release) || a.item.Id.localeCompare(b.item.Id);
     }
-    return slides.slice(0, 5);
+    while (active(s)) {
+      var result = await s.client.getItems(s.user, Object.assign({ StartIndex: start }, options));
+      if (!active(s)) return [];
+      var items = result && Array.isArray(result.Items) ? result.Items : [];
+      if (!items.length) break;
+      var newIds = 0;
+      items.forEach(function (item) {
+        if (!item || !item.Id || seen.has(item.Id)) return;
+        seen.add(item.Id);
+        newIds++;
+        if (item.Type !== 'Movie' || !item.Name || item.IsPlaceHolder || item.LocationType === 'Virtual') return;
+        var rating = Number(item.CommunityRating);
+        if (!Number.isFinite(rating) || rating <= 0) return;
+        var date = (String(item.PremiereDate || '').match(/^\d{4}-\d{2}-\d{2}(?=T|$)/) || [])[0];
+        var releaseYear = Number(item.ProductionYear) || Number(date && date.slice(0, 4));
+        if (!Number.isInteger(releaseYear) || releaseYear < firstYear || releaseYear > year || (date && date > today)) return;
+        var release = date && Number(date.slice(0, 4)) === releaseYear ? date : String(releaseYear) + '-01-01';
+        top.push({ item: item, rating: rating, release: release });
+      });
+      top.sort(rank);
+      top = top.slice(0, 5);
+      start += items.length;
+      var total = Number(result.TotalRecordCount);
+      if (!newIds || (total > 0 ? start >= total : items.length < limit)) break;
+      // The server sorts by rating first. A lower-rated last result means subsequent
+      // pages cannot beat fifth place; read through equal ratings to break ties.
+      var lastRating = Number(items[items.length - 1] && items[items.length - 1].CommunityRating);
+      if (top.length === 5 && Number.isFinite(lastRating) && lastRating > 0 && lastRating < top[4].rating) break;
+    }
+    if (!active(s)) return [];
+    // Shuffle only after choosing the five highest-rated eligible films.
+    for (var i = top.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var entry = top[i]; top[i] = top[j]; top[j] = entry;
+    }
+    return Promise.all(top.map(async function (entry) {
+      return (await getArtwork(s.client, entry.item)) || { item: entry.item, url: null };
+    }));
   }
 
   function findPlay(host, id) {
@@ -184,7 +216,7 @@
     var gesture = null, ignoreClicksUntil = 0;
     layers[1].style.opacity = '0';
     function showArtwork(url) {
-      var image = 'url(' + JSON.stringify(url) + ')';
+      var image = url ? 'url(' + JSON.stringify(url) + ')' : 'none';
       if (!rendered) { layers[front].style.backgroundImage = image; return; }
       if (fade) { fade.cancel(); fade = null; }
       if (copyFade) { copyFade.cancel(); copyFade = null; }
@@ -282,7 +314,7 @@
 
   function refresh() {
     var host = home(), client = window.ApiClient;
-    if (!host || !client || nativeMediaBar() || typeof client.getCurrentUserId !== 'function' || typeof client.getItem !== 'function') { reset(); return; }
+    if (!host || !client || nativeMediaBar() || typeof client.getCurrentUserId !== 'function' || typeof client.getItems !== 'function') { reset(); return; }
     var user = client.getCurrentUserId();
     if (!user) { reset(); return; }
     if (state && (state.host !== host || state.user !== user || state.client !== client || (state.box && !state.box.isConnected))) reset();
