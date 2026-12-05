@@ -731,4 +731,54 @@ img.detailLogo {
   height: auto !important;
 }
 
-.detailLogo { display: none !important; }
+/* ============================================================
+   16. DETAIL PAGE HARD FIX (specificity #itemDetailPage)
+   Jellyfin memakai selector ber-ID untuk halaman detail, jadi
+   rule class-only di atas bisa kalah. Ini yang menang.
+   ============================================================ */
+#itemDetailPage .detailPageWrapperContainer,
+#itemDetailPage .detailPagePrimaryContainer {
+  min-height: 0 !important;
+  height: auto !important;
+  padding-top: 0 !important;
+}
+
+#itemDetailPage .detailPagePrimaryContainer {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: flex-start !important;
+  gap: 24px !important;
+  padding: 84px 3.5vw 0 !important;
+  background:
+    radial-gradient(120% 80% at 50% 0%, #262626 0%, #141414 55%, #0d0d0d 100%) !important;
+}
+
+/* logo: kecilkan, jangan absolute di tengah */
+#itemDetailPage .detailLogo {
+  position: static !important;
+  display: block !important;
+  flex: 1 0 100% !important;
+  max-height: 110px !important;
+  max-width: 320px !important;
+  margin: 0 0 4px 0 !important;
+}
+
+#itemDetailPage .detailImageContainer {
+  width: 240px !important;
+  flex: 0 0 240px !important;
+  margin: 0 !important;
+}
+
+#itemDetailPage .detailImageContainer img {
+  width: 100% !important;
+  max-height: 360px !important;
+  object-fit: contain !important;
+  border-radius: 6px !important;
+}
+
+#itemDetailPage .detailPageInfo {
+  background: transparent !important;
+  padding: 0 0 0 8px !important;
+  flex: 1 1 320px !important;
+  min-width: 0 !important;
+}
