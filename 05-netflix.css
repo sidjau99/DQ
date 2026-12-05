@@ -1,0 +1,676 @@
+/* ==========================================================================
+   NETFLIX LOOK  ·  Jellyfin Web custom CSS
+   Flat #141414 canvas, Netflix red, poster-forward rows, billboard hero.
+   Paste into: Dashboard → Branding → Custom CSS   (10.11+ / General on 10.9–10.10)
+   Catatan: banner/backdrop item & aktor tampil di belakang konten (lihat bagian 6).
+   ========================================================================== */
+
+:root {
+  --nf-black:      #000000;
+  --nf-bg:         #141414;
+  --nf-bg-2:       #181818;
+  --nf-card-hover: #1f1f1f;
+  --nf-text:       #ffffff;
+  --nf-dim:        #b3b3b3;
+  --nf-mute:       #808080;
+  --nf-red:        #e50914;
+  --nf-red-hi:     #f6121d;
+  --nf-radius:     4px;
+  --nf-line:       rgba(255, 255, 255, 0.08);
+  --nf-scrim:      rgba(0, 0, 0, 0.62);
+}
+
+/* ---------- 1. canvas ---------- */
+html {
+  background: var(--nf-black) !important;
+}
+
+body {
+  background: var(--nf-bg) !important;
+  color: var(--nf-text);
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: 0.1px;
+}
+
+.mainAnimatedPage,
+.page,
+#indexPage,
+#itemDetailPage,
+#moviesPage,
+#tvshowsPage,
+#musicPage {
+  background: transparent !important;
+}
+
+/* ---------- 2. header / nav ---------- */
+.skinHeader,
+.skinHeader-withBackground,
+.headerTabs {
+  background: rgba(20, 20, 20, 0.94) !important;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid transparent;
+  box-shadow: none;
+}
+
+/* logo: merah, kapital, rapat — mendekati wordmark Netflix */
+.skinHeader .headerLogo,
+.skinHeader .pageTitle {
+  color: var(--nf-red) !important;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.5px;
+  font-size: 1.15em;
+  text-shadow: 0 1px 10px rgba(229, 9, 20, 0.35);
+}
+
+.emby-tab-button {
+  color: var(--nf-dim) !important;
+  font-size: 0.86em;
+  font-weight: 500;
+  letter-spacing: 0.2px;
+  transition: color 0.15s ease;
+}
+
+.emby-tab-button:hover,
+.emby-tab-button-active {
+  color: var(--nf-text) !important;
+  font-weight: 600;
+}
+
+.emby-tab-button-active::after {
+  display: none;
+}
+
+.paper-icon-button-light {
+  color: var(--nf-dim);
+  border-radius: 50%;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.paper-icon-button-light:hover:not(:disabled) {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* ---------- 3. billboard / backdrop ---------- */
+.backgroundContainer {
+  background: var(--nf-black) !important;
+  background-color: var(--nf-black) !important;
+}
+
+.backdropImage {
+  filter: brightness(0.55) saturate(1.05);
+  opacity: 1;
+}
+
+/* scrim ala Netflix: gelap di atas & menyatu ke #141414 di bawah */
+.backgroundContainer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.15) 30%, rgba(20, 20, 20, 0.94) 78%, #141414 100%);
+}
+
+/* ---------- 4. rows & cards ---------- */
+.sectionTitle,
+.listHeader,
+.sectionTitleContainer {
+  color: var(--nf-text) !important;
+  font-size: 1.15em !important;
+  font-weight: 700;
+  letter-spacing: 0.1px;
+}
+
+.sectionTitle::before,
+.listHeader::before {
+  display: none;
+}
+
+.cardBox {
+  background: transparent;
+  border: 0;
+  border-radius: var(--nf-radius);
+  overflow: hidden;           /* penting: judul kartu ikut membulat */
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.cardBox:hover {
+  transform: scale(1.06);
+  z-index: 3;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.75);
+}
+
+.card,
+.cardScalable,
+.cardPadder {
+  border-radius: var(--nf-radius);
+}
+
+.cardImageContainer {
+  border-radius: var(--nf-radius);
+  overflow: hidden;
+  background: var(--nf-bg-2);
+}
+
+.cardImageContainer img {
+  transition: filter 0.25s ease;
+}
+
+.cardBox:hover .cardImageContainer img {
+  filter: brightness(1.06);
+}
+
+.cardText {
+  padding: 8px 2px 4px;
+  background: transparent;
+}
+
+.cardText-first {
+  color: var(--nf-text) !important;
+  font-size: 0.86em;
+  font-weight: 500;
+}
+
+.cardText-secondary,
+.cardText > .text-secondary {
+  color: var(--nf-mute) !important;
+  font-size: 0.78em;
+}
+
+.cardIndicators {
+  background: linear-gradient(180deg, transparent 55%, rgba(0, 0, 0, 0.75));
+}
+
+/* progress merah khas Netflix */
+.itemProgressBar {
+  background: rgba(255, 255, 255, 0.22);
+  height: 3px;
+  border-radius: 0;
+}
+
+.itemProgressBarForeground {
+  background: var(--nf-red) !important;
+  border-radius: 0;
+}
+
+/* ---------- 5. detail page ---------- */
+.detailPageWrapperContainer {
+  background: transparent !important;
+}
+
+.detailPagePrimaryContainer,
+.detailPageSecondaryContainer {
+  background: transparent !important;
+  border-color: transparent !important;
+}
+
+/* konten detail duduk di atas banner, dengan scrim agar teks terbaca */
+.detailPagePrimaryContainer {
+  background: linear-gradient(180deg,
+    rgba(0, 0, 0, 0.10) 0%,
+    rgba(20, 20, 20, 0.70) 62%,
+    #141414 100%) !important;
+}
+
+.detailImageContainer {
+  border-radius: var(--nf-radius);
+  overflow: hidden;
+  background: var(--nf-bg-2);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+}
+
+.itemName,
+.detailPageInfo,
+.parentName,
+.originalTitle {
+  color: var(--nf-text) !important;
+}
+
+.itemName {
+  font-weight: 800;
+  letter-spacing: -0.2px;
+}
+
+.overview {
+  color: var(--nf-dim) !important;
+  line-height: 1.55;
+  max-width: 72ch;
+}
+
+/* match score / rating ala Netflix */
+.starRatingContainer .starIcon,
+.ratingbutton-icon-withrating {
+  color: var(--nf-red) !important;
+}
+
+/* ---------- 6. BANNER AKTOR (person page) ----------
+   Jellyfin merender banner/backdrop halaman orang sebagai .backdropImage.
+   Aturan ini memaksa banner tetap tampil penuh di belakang konten aktor,
+   bukan tertutup panel abu-abu. Syarat: Settings → Display → Backdrops aktif. */
+.detailPageWrapperContainer .backdropImage,
+#itemDetailPage .backdropImage,
+.personBackdrop .backdropImage {
+  opacity: 1 !important;
+  filter: brightness(0.5) saturate(1.05) !important;
+  object-fit: cover;
+  object-position: center top;
+}
+
+/* panel person dibuat transparan supaya banner terlihat di belakangnya */
+#itemDetailPage .detailPagePrimaryContainer .detailImageContainer,
+#itemDetailPage .personImageContainer {
+  background: transparent !important;
+  box-shadow: none;
+}
+
+/* scrim khusus halaman aktor: potret & nama tetap terbaca di atas banner */
+#itemDetailPage .detailPagePrimaryContainer > .detailPageInfo,
+#itemDetailPage .detailPagePrimaryContainer > .itemName {
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.75);
+}
+
+/* ---------- 7. buttons ---------- */
+.emby-button {
+  border-radius: var(--nf-radius);
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+
+/* Play: putih, teks hitam — persis tombol utama Netflix */
+.btnPlay,
+.btnPlayOrResume,
+.btnResume,
+.emby-button.raised,
+.emby-button.button-primary {
+  background: #ffffff !important;
+  color: #000000 !important;
+  border: 0 !important;
+  border-radius: var(--nf-radius) !important;
+  padding-inline: 26px;
+  box-shadow: none;
+}
+
+.btnPlay:hover,
+.btnPlayOrResume:hover,
+.btnResume:hover,
+.emby-button.raised:hover {
+  background: #e6e6e6 !important;
+  filter: none;
+  transform: none;
+}
+
+/* tombol sekunder: abu transparan */
+.emby-button.transparent,
+.btnMoreInfo {
+  background: rgba(109, 109, 110, 0.7) !important;
+  color: #fff !important;
+}
+
+.emby-input,
+.emby-textarea,
+.emby-select {
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: #fff !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  border-radius: var(--nf-radius) !important;
+}
+
+.emby-input:focus,
+.emby-select:focus,
+.emby-textarea:focus {
+  border-color: #fff !important;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35);
+}
+
+/* ---------- 8. dialogs / drawer / login ---------- */
+.dialog,
+.formDialog,
+.actionSheet {
+  background: #181818 !important;
+  border: 1px solid var(--nf-line);
+  border-radius: var(--nf-radius);
+  box-shadow: 0 26px 70px rgba(0, 0, 0, 0.75);
+}
+
+.dialogBackdrop {
+  background: rgba(0, 0, 0, 0.75);
+}
+
+.navDrawer,
+.mainDrawer {
+  background: #141414 !important;
+  border-right: 1px solid var(--nf-line);
+}
+
+.navDrawer .listItemIcon,
+.mainDrawer .listItemIcon {
+  color: var(--nf-dim);
+}
+
+#loginPage {
+  background: #000 !important;
+}
+
+#loginPage form,
+#loginPage .readOnlyContent {
+  background: rgba(20, 20, 20, 0.96) !important;
+  border: 1px solid var(--nf-line);
+  border-radius: var(--nf-radius);
+  padding: 30px;
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.8);
+}
+
+/* ---------- 9. scrollbar ---------- */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 0;
+}
+
+/* ---------- 10. responsive ---------- */
+@media (max-width: 760px) {
+  .skinHeader .headerLogo,
+  .skinHeader .pageTitle {
+    font-size: 1.02em;
+  }
+
+  .cardBox:hover {
+    transform: none;
+  }
+
+  .cardText-first {
+    font-size: 0.82em;
+  }
+}
+
+/* ---------- 11. Media Bar plugin: billboard berputar ----------
+   Hanya berefek kalau plugin "Media Bar" (MakD / IAmParadox27) terpasang.
+   Plugin yang memutar item; CSS di bawah menyamakan tampilannya dengan Netflix. */
+#slides-container {
+  --slideshow-height: 80vh;
+  --slideshow-content-top: 58vh;
+  font-family: inherit;
+}
+
+#slides-container .backdrop {
+  filter: brightness(0.58) saturate(1.05);
+}
+
+#slides-container .plot,
+#slides-container .plot-container {
+  color: #ffffff !important;
+  font-size: 15px;
+  line-height: 1.5;
+  max-width: 52ch;
+}
+
+#slides-container .misc-info,
+#slides-container .spec-item,
+#slides-container .spec-line,
+#slides-container .genre {
+  color: #cfcfcf !important;
+}
+
+#slides-container .logo-container .logo {
+  filter: drop-shadow(0 6px 26px rgba(0, 0, 0, 0.6));
+  max-height: 190px;
+}
+
+#slides-container .play-button {
+  background: #ffffff !important;
+  color: #000000 !important;
+  border-radius: var(--nf-radius) !important;
+  font-weight: 800;
+}
+
+#slides-container .detail-button {
+  background: rgba(109, 109, 110, 0.72) !important;
+  color: #ffffff !important;
+  border-radius: var(--nf-radius) !important;
+}
+
+#slides-container .dots-container .dot {
+  background: rgba(255, 255, 255, 0.35) !important;
+}
+
+#slides-container .dot.active {
+  background: var(--nf-red) !important;
+}
+
+/* ---------- 12. gerak halus backdrop (tanpa plugin) ---------- */
+@keyframes nf-drift {
+  from { transform: scale(1.02) translate3d(0, 0, 0); }
+  to   { transform: scale(1.10) translate3d(-1.4%, -1.2%, 0); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .backdropImage {
+    animation: nf-drift 42s ease-in-out infinite alternate;
+    transform-origin: 55% 45%;
+    will-change: transform;
+  }
+}
+
+/* ---------- 13. feedback tombol ---------- */
+.btnPlay:active,
+.btnPlayOrResume:active {
+  transform: scale(0.98);
+}
+
+.emby-button:focus-visible,
+.btnPlay:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+/* ---------- 14. elemen buatan netflix.js ---------- */
+.nf-billboard {
+  position: relative;
+  height: clamp(420px, 72vh, 760px);
+  margin: 0 0 2vw;
+  overflow: hidden;
+  background: #000;
+}
+
+.nf-bb-art {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center 26%;
+  filter: brightness(0.55) saturate(1.05);
+}
+
+.nf-bb-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.38) 52%, transparent 78%),
+    linear-gradient(0deg, #141414 0%, rgba(20, 20, 20, 0.45) 24%, transparent 56%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.65) 0%, transparent 30%);
+}
+
+.nf-bb-content {
+  position: absolute;
+  left: 4vw;
+  bottom: 13%;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 560px;
+  transition: opacity 0.35s ease;
+}
+
+.nf-billboard.nf-switching .nf-bb-content {
+  opacity: 0;
+}
+
+.nf-bb-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: #d9d9d9;
+}
+
+.nf-n {
+  color: var(--nf-red);
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 0;
+}
+
+.nf-bb-title {
+  font-size: clamp(34px, 4.6vw, 66px);
+  line-height: 0.98;
+  font-weight: 900;
+  letter-spacing: -1.8px;
+  color: #fff;
+  text-shadow: 0 4px 30px rgba(0, 0, 0, 0.6);
+}
+
+.nf-bb-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #e5e5e5;
+}
+
+.nf-bb-meta .nf-match {
+  color: #46d369;
+  font-weight: 700;
+}
+
+.nf-bb-meta .nf-chip {
+  padding: 1px 7px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 2px;
+  font-size: 10.5px;
+}
+
+.nf-bb-desc {
+  max-width: 48ch;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #dedede;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.nf-bb-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.nf-bb-play,
+.nf-bb-info {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 44px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: var(--nf-radius);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.nf-bb-play {
+  background: #fff;
+  color: #000;
+}
+
+.nf-bb-play:hover { background: #e6e6e6; }
+
+.nf-bb-info {
+  background: rgba(109, 109, 110, 0.7);
+  color: #fff;
+}
+
+.nf-bb-info:hover { background: rgba(109, 109, 110, 0.55); }
+
+.nf-bb-dots {
+  position: absolute;
+  left: 4vw;
+  bottom: 22px;
+  z-index: 3;
+  display: flex;
+  gap: 9px;
+}
+
+.nf-dot {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.32);
+  cursor: pointer;
+}
+
+.nf-dot.on { background: var(--nf-red); }
+
+.nf-bb-age {
+  position: absolute;
+  right: 4vw;
+  bottom: 13%;
+  z-index: 2;
+  padding: 6px 14px;
+  border-left: 3px solid #dcdcdc;
+  background: rgba(51, 51, 51, 0.55);
+  font-size: 12px;
+  color: #fff;
+}
+
+/* angka peringkat Top 10 (dari netflix.js) */
+#homePage .cardBox,
+.homeSectionsContainer .cardBox {
+  position: relative;
+}
+
+.nf-rank {
+  position: absolute;
+  left: 8px;
+  bottom: 42px;
+  z-index: 3;
+  font-size: 54px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -4px;
+  color: rgba(0, 0, 0, 0.55);
+  -webkit-text-stroke: 2px rgba(255, 255, 255, 0.55);
+  text-stroke: 2px rgba(255, 255, 255, 0.55);
+  pointer-events: none;
+}
+
+@media (max-width: 760px) {
+  .nf-billboard { height: 62vh; min-height: 360px; }
+  .nf-bb-content { bottom: 16%; max-width: 92%; }
+  .nf-bb-desc { -webkit-line-clamp: 3; }
+  .nf-bb-age { display: none; }
+  .nf-rank { font-size: 38px; bottom: 34px; }
+}
+/* （注：内容由AI生成） */
