@@ -305,8 +305,8 @@
     }
 
     if (ribbon) {
-      imp(ribbon, 'flex', '1 1 0%');
-      imp(ribbon, 'width', '100%');
+      imp(ribbon, 'flex', '0 1 auto');
+      imp(ribbon, 'width', 'auto');
       imp(ribbon, 'min-width', '0');
       imp(ribbon, 'margin', '0');
       imp(ribbon, 'height', 'auto');
@@ -320,6 +320,19 @@
       imp(logo, 'top', '26px');
       imp(logo, 'left', '4vw');
       imp(logo, 'right', 'auto');
+    }
+
+    var info = page.querySelector('.infoWrapper');
+    if (info) {
+      imp(info, 'flex', '0 0 auto');
+      imp(info, 'max-width', '100%');
+    }
+
+    var title = page.querySelector('.nameContainer .itemName');
+    if (title) {
+      imp(title, 'overflow', 'visible');
+      imp(title, 'white-space', 'normal');
+      imp(title, 'text-overflow', 'clip');
     }
 
     var prim = page.querySelector('.detailPagePrimaryContent');

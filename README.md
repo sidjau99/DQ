@@ -146,3 +146,7 @@ sedangkan tag bisa di-purge kapan saja lewat `jsdelivr.com/tools/purge`.
 - **v1.4** — blur hanya menempel pada backdrop hasil fallback (`data-nf-blur`),
   backdrop asli tetap tajam; layout detail diterapkan ulang tiap refresh supaya
   tidak hilang kalau Jellyfin merender ulang blok info.
+
+- **v1.5** — `.detailRibbon` tidak lagi `flex-basis:0` (yang membuat `.infoWrapper`
+  selebar 0 dan judul ter-clip); `.infoWrapper` jadi `flex:0 0 auto` dan
+  `.itemName` diizinkan wrap.
