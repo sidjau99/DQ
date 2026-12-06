@@ -37,16 +37,12 @@ Ubah nilai di blok `:root` kalau mau nuansa lain; jangan menambah selector.
 
 ## Isi repo
 
-| File | Status | Keterangan |
-| --- | --- | --- |
-| `netflix-blackred-colors.css` | **aktif** | palet hitam/merah, hanya variabel |
-| `netflix-blackred-jf12.css` | legacy | versi lama yang juga mengubah header/pill/dialog — tidak dipakai lagi |
-| `netflix-elegantfin-jf12.css` | legacy | tema Netflix merah versi awal (`#141414`) |
-| `05-netflix.css` | legacy | tema flat Netflix untuk Jellyfin 10.x |
-| `netflix-home-billboard.js` | opsional | carousel Home (`#nfHomeBillboard`), butuh CSS billboard di file legacy |
-| `nf-detail-backdrop.js` | opsional | memasang backdrop halaman detail dengan `tag` yang benar + fallback poster blur |
-| `netflix.js` | legacy | semua-dalam-satu (billboard + Top 10 + detail) — jangan digabung dengan dua script di atas |
-| `netflix-movie-detail.js`, `actor-banner.js` | legacy | varian lama |
+| File | Keterangan |
+| --- | --- |
+| `netflix-blackred-colors.css` | palet hitam / grafit / merah di atas ElegantFin JF12. Hanya variabel `:root`, tanpa selector tambahan |
+| `README.md` | dokumen ini |
+
+Tidak ada file lain. Semua CSS/JS lama (05-netflix, netflix-elegantfin-jf12, netflix-blackred-jf12, netflix.js, netflix-movie-detail.js, actor-banner.js, netflix-home-billboard.js, nf-detail-backdrop.js) sudah dihapus; salinannya tetap ada di riwayat git kalau suatu saat perlu diambil lagi.
 
 ## Catatan
 
