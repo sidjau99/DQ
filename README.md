@@ -154,3 +154,12 @@ sedangkan tag bisa di-purge kapan saja lewat `jsdelivr.com/tools/purge`.
 - **v1.6** — header detail dibangun sendiri oleh JS (`.nf-head`): judul, tahun,
   durasi, rating, skor, dan tombol Play dipindah ke sana; `.detailRibbon`
   bawaan disembunyikan. Ini menghindari clipping layout ribbon Jellyfin.
+
+## Black & Red (2026-12)
+`netflix-blackred-jf12.css` — same layout as `netflix-elegantfin-jf12.css`, but the palette is pure black surfaces, neutral graphite grays and a single red accent (`#e50914`). No purple or blue anywhere: the stock Jellyfin `#00a4dc` accent, the app bar tint and the violet logo gradient are all overridden. Import it instead of the older file:
+
+```css
+@import url("https://cdn.jsdelivr.net/gh/sidjau99/DQ@<commit>/netflix-blackred-jf12.css");
+```
+
+Companion script `netflix-home-billboard.js` needs no change.
