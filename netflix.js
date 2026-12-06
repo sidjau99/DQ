@@ -59,25 +59,52 @@
   }
 
   function imageFor(item) {
+    return imageCandidates(item)[0] || '';
+  }
+
+  /* Ordered list of URLs to try. Jellyfin 12 returns a 404 when a backdrop
+     URL is requested without its tag, and a failed background-image renders
+     as a black hero. We keep the tag and walk down to the poster. */
+  function imageCandidates(item) {
     var client = api();
-    var hasBackdrop = item.BackdropImageTags && item.BackdropImageTags.length;
-    var type = hasBackdrop ? 'Backdrop' : 'Primary';
+    var out = [];
+    var tags = item.BackdropImageTags || [];
+    var prim = (item.ImageTags && item.ImageTags.Primary) || '';
+    var thumb = (item.ImageTags && item.ImageTags.Thumb) || '';
     var fn = client.getImageUrl || client.getScaledImageUrl;
-
-    if (typeof fn === 'function') {
-      try {
-        return fn.call(client, item.Id, {
-          type: type,
-          maxWidth: 1920,
-          quality: 90
-        });
-      } catch (e) { /* fall through */ }
-    }
-
     var base = client.serverAddress();
     var token = typeof client.accessToken === 'function' ? client.accessToken() : '';
-    return base + '/Items/' + item.Id + '/Images/' + type + '/0?maxWidth=1920&quality=90' +
-      (token ? '&api_key=' + token : '');
+    var opts = [];
+
+    if (tags.length) opts.push({ type: 'Backdrop', index: 0, tag: tags[0] });
+    else if (prim) opts.push({ type: 'Primary', tag: prim });
+    if (prim) opts.push({ type: 'Primary', tag: prim });
+    if (thumb) opts.push({ type: 'Thumb', tag: thumb });
+
+    opts.forEach(function (o) {
+      var url = '';
+      if (typeof fn === 'function') {
+        try {
+          url = fn.call(client, item.Id, {
+            type: o.type,
+            index: o.index,
+            tag: o.tag,
+            maxWidth: 1920,
+            quality: 90
+          });
+        } catch (e) { url = ''; }
+      }
+      if (!url) {
+        url = base + '/Items/' + item.Id + '/Images/' + o.type +
+          (o.index != null ? '/' + o.index : '/0') +
+          '?maxWidth=1920&quality=90' +
+          (o.tag ? '&tag=' + encodeURIComponent(o.tag) : '') +
+          (token ? '&api_key=' + token : '');
+      }
+      if (url && out.indexOf(url) === -1) out.push(url);
+    });
+
+    return out;
   }
 
   function metaLine(item) {
@@ -419,7 +446,7 @@
   function ensureDetailBackdrop() {
     var page = document.getElementById('itemDetailPage');
     if (!page) return;
-    var bd = document.getElementById('itemBackdrop');
+    var bd = document.getElementById('itemBackdrop') || page.querySelector('.itemBackdrop');
     if (!bd) return;
 
     var id = detailId();
@@ -466,35 +493,50 @@
       return;
     }
 
-    if (bgUrl(bd)) { clearFallback(page, bd); return; }
+    if (bd.getAttribute('data-nf-checking') === id) return;
+    bd.setAttribute('data-nf-checking', id);
 
+    var urls = imageCandidates(item);
     var hasBd = item.BackdropImageTags && item.BackdropImageTags.length;
-    var url = imageFor(item);
 
-    bd.setAttribute('data-nf-patched', id);
-    bd.setAttribute('data-nf-url', url);
-    bd.setAttribute('data-nf-blur', hasBd ? '0' : '1');
+    function paint(url, isPoster) {
+      bd.removeAttribute('data-nf-checking');
+      if (!url) return;
+      bd.setAttribute('data-nf-patched', id);
+      bd.setAttribute('data-nf-url', url);
+      bd.setAttribute('data-nf-blur', isPoster ? '1' : '0');
+      bd.style.backgroundImage = 'url("' + url + '")';
+      bd.style.backgroundPosition = 'center 22%';
+      bd.style.backgroundSize = 'cover';
+      bd.style.filter = isPoster ? 'blur(32px) brightness(.72) saturate(1.45)' : '';
+      bd.style.transform = isPoster ? 'scale(1.1)' : '';
+      bd.style.transformOrigin = isPoster ? 'center top' : '';
+      if (isPoster) page.classList.add('nf-fallback-backdrop');
+      else page.classList.remove('nf-fallback-backdrop');
 
-    bd.style.backgroundImage = 'url("' + url + '")';
-    bd.style.backgroundPosition = 'center 25%';
-    bd.style.backgroundSize = 'cover';
-    bd.style.filter = hasBd ? '' : 'blur(32px) brightness(.72) saturate(1.45)';
-    bd.style.transform = hasBd ? '' : 'scale(1.1)';
-    bd.style.transformOrigin = hasBd ? '' : 'center top';
+      var tries = 0;
+      var watch = window.setInterval(function () {
+        var cur = bgUrl(bd);
+        if (cur && cur.indexOf(url) === -1) {
+          clearFallback(page, bd);
+          window.clearInterval(watch);
+          return;
+        }
+        if (++tries > 20) window.clearInterval(watch);
+      }, 200);
+    }
 
-    if (hasBd) page.classList.remove('nf-fallback-backdrop');
-    else page.classList.add('nf-fallback-backdrop');
-
-    var tries = 0;
-    var watch = window.setInterval(function () {
-      var cur = bgUrl(bd);
-      if (cur && cur.indexOf(url) === -1) {
-        clearFallback(page, bd);
-        window.clearInterval(watch);
-        return;
-      }
-      if (++tries > 20) window.clearInterval(watch);
-    }, 200);
+    /* Walk the candidates until one actually loads, so we never leave a
+       broken URL painting the hero black. */
+    (function next(i) {
+      if (!page.contains(bd)) { bd.removeAttribute('data-nf-checking'); return; }
+      if (i >= urls.length) { bd.removeAttribute('data-nf-checking'); return; }
+      var url = urls[i];
+      var img = new Image();
+      img.onload = function () { paint(url, !hasBd || i > 0); };
+      img.onerror = function () { next(i + 1); };
+      img.src = url;
+    })(0);
   }
 
   /* ---------- Top 10 numbering ---------- */
