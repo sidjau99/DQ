@@ -65,8 +65,9 @@
 
   --btnPlayColor: #fff;
   --btnPlayBorderColor: #fff;
-  --btnMiniPlayColor: #fff;
-  --btnMiniPlayBorderColor: #fff;
+  /* overlay play button on cards: dark disc so the white glyph is visible */
+  --btnMiniPlayColor: #1c1c1c;
+  --btnMiniPlayBorderColor: rgba(255, 255, 255, .22);
   --btnSubmitColor: #c11119;
   --btnSubmitBorderColor: #c11119;
   --cardResumeProgressColor: var(--nf-red);
