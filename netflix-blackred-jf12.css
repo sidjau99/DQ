@@ -1,91 +1,64 @@
-/* Netflix "Black & Red" for Jellyfin 12 — ElegantFin edition
-   Palette: pure black surfaces, neutral graphite grays, one red accent.
-   No purple, no blue anywhere in the UI chrome.
-   Paste this file into Custom CSS. The optional netflix-home-billboard.js
-   still works unchanged. */
+/* Netflix look for Jellyfin 12 — Black & Red palette (colours only)
+   Paste this entire file into Custom CSS. Do not combine with 05-netflix.css.
+   Keeps the original ElegantFin detail layout. The optional
+   netflix-home-billboard.js adds a featured carousel only on Home. */
 
 @import url("https://cdn.jsdelivr.net/gh/lscambo13/ElegantFin@main/Theme/ElegantFin-jellyfin-theme-build-latest-minified.css");
 @import url("https://cdn.jsdelivr.net/gh/lscambo13/ElegantFin@main/Theme/assets/add-ons/media-bar-plugin-support-latest-min.css");
 @import url("https://cdn.jsdelivr.net/gh/mihaif7/elegantfin-jf12@main/Theme/ElegantFin-jf12-modern-latest.css");
 @import url("https://cdn.jsdelivr.net/gh/mihaif7/elegantfin-jf12@main/Theme/assets/add-ons/classic-navbar-latest.css");
 
-/* 1. Palette. Everything neutral except --nf-red. */
+/* 1. Colors shared by legacy Jellyfin and the JF12 companion. */
 :root,
 :root[data-theme="light"] {
   color-scheme: dark;
-
-  --nf-ink: #000;            /* page black     */
-  --nf-bg: #0a0a0a;          /* app background */
-  --nf-panel: #141414;       /* raised panels  */
-  --nf-card: #1a1a1a;        /* cards, dialogs */
-  --nf-line: #2b2b2b;        /* hairlines      */
-  --nf-gray: #9c9c9c;        /* secondary text */
-  --nf-gray-soft: #6f6f6f;   /* disabled       */
-  --nf-text: #f2f2f2;
+  --nf-bg: #000;
+  --nf-panel: #1a1a1a;
   --nf-red: #e50914;
-  --nf-red-hi: #f6121d;
-  --nf-red-deep: #b00810;
-
-  /* Jellyfin core tokens: override the stock #00a4dc accent. */
-  --accentColor: var(--nf-red);
-  --accentHoverColor: var(--nf-red-hi);
-  --semiTransparentAccentColor: rgba(229, 9, 20, .18);
-  --activeBackgroundColor: rgba(229, 9, 20, .16);
-  --activeTextColor: #fff;
-  --hoverBackgroundColor: #1c1c1c;
-  --checkboxCheckedBgColor: var(--nf-red);
-  --highlightOutlineColor: #fff;
+  --nf-red-hover: #f6121d;
+  --nf-white: #fff;
+  --nf-muted: #9c9c9c;
+  --nf-edge: rgba(255, 255, 255, .18);
 
   --darkerGradientPoint: var(--nf-bg);
-  --darkerGradientPointAlpha: rgba(10, 10, 10, .92);
+  --darkerGradientPointAlpha: rgba(0, 0, 0, .9);
   --lighterGradientPoint: var(--nf-panel);
-  --lighterGradientPointAlpha: rgba(20, 20, 20, .95);
-  --gradientPointAlpha: rgba(10, 10, 10, .38);
-  --backgroundGradient: var(--nf-ink);
-  --cardBackgroundGradient: var(--nf-card);
-
-  --headerColor: rgb(0 0 0 / .10);
-  --headerBackground: transparent;
-  --headerColorGradient: linear-gradient(180deg, rgb(0 0 0 / .70) 0%, rgb(0 0 0 / .40) 40%, rgb(0 0 0 / .14) 72%, transparent 100%);
+  --lighterGradientPointAlpha: rgba(26, 26, 26, .94);
+  --gradientPointAlpha: rgba(0, 0, 0, .35);
+  --backgroundGradient: var(--nf-bg);
+  --cardBackgroundGradient: #171717;
+  --headerColor: rgb(0 0 0 / .34);
+  --headerBackground: var(--headerColorGradient);
+  --headerColorGradient: linear-gradient(180deg, rgb(0 0 0 / .82) 0%, rgb(0 0 0 / .48) 46%, transparent 94%);
   --headerColorGradientAlt: var(--headerColorGradient);
-  /* Long, feathered mask: the blur must die out well below the bar,
-     otherwise the header box reads as a hard rectangle. */
-  --headerBlurMask: linear-gradient(180deg, #fff 0%, #fff 46%, rgb(255 255 255 / .74) 64%,
-                     rgb(255 255 255 / .38) 82%, transparent 100%);
-  --appBarColor: transparent;
-  --appBarBlurStrength: blur(14px) saturate(130%);
+  --appBarColor: var(--headerBackground);
   --appBarBorder: none;
   --appBarSeamlessBlur: none;
-  --drawerColor: #0d0d0d;
-
-  --borderColor: rgba(255, 255, 255, .1);
-  --darkerBorderColor: var(--nf-line);
-  --lighterBorderColor: rgba(255, 255, 255, .2);
-  --dividerColor: var(--nf-line);
-
-  --selectorBackgroundColor: #1a1a1a;
-  --selectorBackgroundColorAlpha: rgba(26, 26, 26, .78);
-  --tableBodyColor: var(--nf-card);
-  --textColor: var(--nf-text);
-  --dimTextColor: var(--nf-gray);
-  --fullContrastColor: #fff;
-  --zeroContrastColor: var(--nf-ink);
-
-  --btnPlayColor: #fff;
-  --btnPlayBorderColor: #fff;
-  --btnMiniPlayColor: #fff;
-  --btnMiniPlayBorderColor: #fff;
-  --btnSubmitColor: var(--nf-red);
-  --btnSubmitBorderColor: var(--nf-red);
+  --drawerColor: #111111;
+  --borderColor: var(--nf-edge);
+  --darkerBorderColor: #2a2a2a;
+  --lighterBorderColor: rgba(255, 255, 255, .26);
+  --selectorBackgroundColor: #232323;
+  --selectorBackgroundColorAlpha: rgba(35, 35, 35, .75);
+  --tableBodyColor: #171717;
+  --textColor: #f1f1f1;
+  --dimTextColor: var(--nf-muted);
+  --fullContrastColor: var(--nf-white);
+  --zeroContrastColor: #000;
+  --accentColor: var(--nf-red);
+  --accentHoverColor: var(--nf-red-hover);
+  --semiTransparentAccentColor: rgba(229, 9, 20, .2);
+  --highlightOutlineColor: var(--nf-white);
+  --checkboxCheckedBgColor: var(--nf-red);
+  --btnPlayColor: var(--nf-white);
+  --btnPlayBorderColor: var(--nf-white);
+  --btnMiniPlayColor: var(--nf-white);
+  --btnMiniPlayBorderColor: var(--nf-white);
+  --btnSubmitColor: #c11119;
+  --btnSubmitBorderColor: #c11119;
   --cardResumeProgressColor: var(--nf-red);
   --osdSeekBarPlayedColor: var(--nf-red);
   --hoverTabBackgroundColor: #ededed;
-
-  --itemBackdropMask: linear-gradient(to bottom, #000 56%, transparent 100%);
-  --ef12-mediaBarScrim:
-    linear-gradient(to right, rgb(0 0 0 / .9), rgb(0 0 0 / .45) 42%, transparent 78%),
-    linear-gradient(to top, #000, rgb(0 0 0 / .25) 40%, transparent 66%);
-
   --largerRadius: .375rem;
   --largeRadius: .3rem;
   --smallRadius: .25rem;
@@ -95,112 +68,13 @@
   --ef12-navPillBackground: transparent;
   --artistPageBackground: transparent;
   --artistTitleVisibility: block;
-
-  accent-color: var(--nf-red);
+  --itemBackdropMask: linear-gradient(to bottom, #000 56%, transparent 100%);
+  --ef12-mediaBarScrim:
+    linear-gradient(to right, rgb(0 0 0 / .83), rgb(0 0 0 / .42) 40%, transparent 76%),
+    linear-gradient(to top, #000, rgb(20 20 20 / .2) 39%, transparent 65%);
 }
 
-/* 2. Kill the last blue/graphite survivors from upstream themes. */
-html, body, .backgroundContainer, .mainAnimatedPage, .pageContainer {
-  background-color: var(--nf-ink) !important;
-}
-
-/* Header: no block, no wide blur layer. A short scrim that reaches full
-   transparency before the hero copy starts, so the backdrop stays visible. */
-.skinHeader, .skinHeader-blurred, .skinHeader-withBackground,
-.headerTabs, .headerTabsInner, .appBar, .MuiAppBar-root {
-  background: transparent !important;
-  background-image: none !important;
-  border: 0 !important;
-  box-shadow: none !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-  overflow: visible;
-}
-
-/* The upstream frosted layer is masked to the bar, which is what produced
-   the hard rectangle over the artwork. Turn it off. */
-.skinHeader-blurred::after { display: none !important; }
-
-/* Soft fade at the top of the page, ending well above the title. */
-.skinHeader::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0 0 auto;
-  height: clamp(92px, 10.5vh, 116px);
-  background: linear-gradient(180deg,
-    rgb(0 0 0 / .58) 0%,
-    rgb(0 0 0 / .34) 42%,
-    rgb(0 0 0 / .12) 74%,
-    transparent 100%);
-  pointer-events: none;
-}
-
-.headerTabs.semiTransparent, .skinHeader.semiTransparent {
-  background-color: rgb(0 0 0 / .5) !important;
-  background-image: none !important;
-  -webkit-backdrop-filter: blur(18px) saturate(120%);
-  backdrop-filter: blur(18px) saturate(120%);
-}
-
-/* Frosted capsules for HOME / FAVORITES instead of one solid plate. */
-:is(.headerTabs, .headerTabsInner) :is(.emby-tab-button, .navButton, .MuiButton-root, .MuiButtonBase-root) {
-  background: rgb(255 255 255 / .085) !important;
-  border: 1px solid rgb(255 255 255 / .1) !important;
-  border-radius: 999px !important;
-  box-shadow: none !important;
-  -webkit-backdrop-filter: blur(12px) saturate(150%);
-  backdrop-filter: blur(12px) saturate(150%);
-}
-
-/* Dialogs and popovers only.
-   Never touch .cardBox / .cardContent: the poster is painted there as a
-   background-image, and clearing it turns every cover into a gray plate. */
-:is(.dialog, .formDialog, .dialogContainer, .popover, .paperList, .selectContainer,
-    .itemSelectionPanel, .previewDialog) {
-  background-color: #121212 !important;
-  border-color: var(--nf-line) !important;
-}
-
-/* Focus, tabs and links all point at the red accent. */
-a, .button-link, .emby-button.button-link { color: var(--nf-red-hi); }
-a:hover { color: #ff4a52; }
-
-.emby-tab-button-active, .sectionTabs .emby-tab-button-active,
-.MuiTab-root.Mui-selected { color: #fff !important; }
-
-.tabContent, .tabsView { border-color: var(--nf-line) !important; }
-
-input:focus-visible, select:focus-visible, textarea:focus-visible,
-.emby-input:focus, .emby-select:focus, .emby-textarea:focus {
-  border-color: var(--nf-red) !important;
-  box-shadow: 0 0 0 2px rgba(229, 9, 20, .28) !important;
-}
-
-.emby-input, .emby-select, .emby-textarea, .emby-searchBox {
-  background-color: #101010 !important;
-  border-color: var(--nf-line) !important;
-  color: var(--nf-text) !important;
-}
-
-/* Progress bars, sliders, toggles. */
-input[type="range"]::-webkit-slider-thumb { background: var(--nf-red); }
-.emby-slider-background { background-color: var(--nf-red) !important; }
-.emby-checkbox:checked + label::before,
-input[type="checkbox"]:checked { background-color: var(--nf-red) !important; border-color: var(--nf-red) !important; }
-
-/* Selected nav item reads red, not blue. */
-.navMenuOption.selected, .navMenuOption:hover:not(.navMenuOption-selected) {
-  background-color: rgba(229, 9, 20, .14) !important;
-}
-
-/* 3. Logo: strip the stock violet/blue gradient, keep it monochrome. */
-:is(.headerLogo, .headerLogoImage, .headerLogo img,
-    .MuiAppBar-root img[alt="Jellyfin"], img.headerLogoImage) {
-  filter: grayscale(1) brightness(1.45) contrast(1.06);
-}
-
-/* 4. Navigation pills (classic navbar add-on). */
+/* 2. Navigation; preserve the classic server/library menu and icons. */
 .MuiAppBar-root .MuiButton-text:not(.MuiButtonGroup-grouped):has(.MuiButton-startIcon > img) {
   color: #ff3943;
   font-weight: 800;
@@ -210,26 +84,37 @@ input[type="checkbox"]:checked { background-color: var(--nf-red) !important; bor
 .MuiAppBar-root .MuiButton-textPrimary:not(.MuiButtonGroup-grouped),
 .sectionTabs .emby-tab-button-active {
   background: transparent !important;
-  color: #fff !important;
+  color: var(--nf-white) !important;
   box-shadow: inset 0 -2px var(--nf-red);
   border-radius: 0;
   font-weight: 700;
 }
 
-/* 5. Section titles and cards: shape only, no blue shadows. */
+/* 2b. Logo is a violet/blue gradient in stock assets: make it monochrome. */
+:is(.headerLogo, .headerLogoImage, .headerLogo img,
+    .MuiAppBar-root img[alt="Jellyfin"]) {
+  filter: grayscale(1) brightness(1.45) contrast(1.06);
+}
+
+/* 3. Artwork and rows: change appearance, not card dimensions. */
 .sectionTitle, .sectionTitleTextButton > :is(h1, h2, h3) {
-  color: #fff;
+  color: var(--nf-white);
   font-weight: 750;
 }
 
-:is(.homeSectionsContainer, .itemsContainer) .cardScalable { box-shadow: none; }
+:is(.homeSectionsContainer, .itemsContainer) .cardScalable {
+  box-shadow: none;
+}
 
-.itemLinearProgress .MuiLinearProgress-bar { opacity: 1; }
+.itemLinearProgress .MuiLinearProgress-bar {
+  opacity: 1;
+}
+
 :is(.itemProgressBarForeground, .itemLinearProgress .MuiLinearProgress-bar) {
   background-color: var(--nf-red);
 }
 
-/* 6. Detail pages keep the original ElegantFin layout. */
+/* 4. Film and actor detail pages. No flex/grid reset or JS DOM moves. */
 #itemDetailPage .nameContainer > :is(h1.itemName, h1.parentName) {
   font-size: clamp(1.75rem, 3.2vw, 3.25rem);
   line-height: 1.12;
@@ -238,12 +123,14 @@ input[type="checkbox"]:checked { background-color: var(--nf-red) !important; bor
   overflow-wrap: anywhere;
 }
 
-#itemDetailPage .nameContainer > :is(h1.itemName, h1.parentName) a { font-weight: inherit; }
+#itemDetailPage .nameContainer > :is(h1.itemName, h1.parentName) a {
+  font-weight: inherit;
+}
 
 #itemDetailPage .detailRibbon .btnPlay.detailButton {
   border-radius: .25rem;
-  border-color: #fff;
-  background-color: #fff;
+  border-color: var(--nf-white);
+  background-color: var(--nf-white);
   color: #000;
   font-weight: 750;
 }
@@ -258,22 +145,33 @@ input[type="checkbox"]:checked { background-color: var(--nf-red) !important; bor
   background-position: center 28%;
 }
 
+/* Optional actor-banner.js supplies this property only after the image loads.
+   Do not override the companion's playback-specific backdrop rule. */
 body:not(:has(> .videoPlayerContainer)) #itemDetailPage .itemBackdrop[data-nf-person-art] {
   background-image: var(--nf-person-art) !important;
 }
 
-/* 7. Media Bar plugin billboard. */
-#slides-container .slide { border-radius: .25rem; border-color: transparent; }
-#slides-container .slide .backdrop-overlay { background-image: var(--ef12-mediaBarScrim); }
+/* 5. Media Bar: ElegantFin/JF12 still decides where the billboard sits. */
+#slides-container .slide {
+  border-radius: .25rem;
+  border-color: transparent;
+}
+
+#slides-container .slide .backdrop-overlay {
+  background-image: var(--ef12-mediaBarScrim);
+}
 
 #slides-container .play-button {
   color: #000 !important;
-  background: #fff !important;
+  background: var(--nf-white) !important;
   border: 1px solid transparent;
   border-radius: .25rem;
   font-weight: 750;
 }
-#slides-container .play-button:hover { background: #ddd !important; }
+
+#slides-container .play-button:hover {
+  background: #ddd !important;
+}
 
 #slides-container .detail-button {
   color: #fff !important;
@@ -282,15 +180,21 @@ body:not(:has(> .videoPlayerContainer)) #itemDetailPage .itemBackdrop[data-nf-pe
   border-radius: .25rem;
   font-weight: 700;
 }
-#slides-container .detail-button:hover { background: rgba(109, 109, 110, .58) !important; }
 
-#slides-container .dot.active { background-color: var(--nf-red) !important; opacity: 1; }
+#slides-container .detail-button:hover {
+  background: rgba(109, 109, 110, .58) !important;
+}
+
+#slides-container .dot.active {
+  background-color: var(--nf-red) !important;
+  opacity: 1;
+}
 
 @media (prefers-reduced-motion: reduce) {
   #slides-container .dot { transition: none; }
 }
 
-/* 8. Standalone Home carousel from netflix-home-billboard.js. */
+/* 6. Standalone Home carousel; no selectors on movie or actor pages. */
 #nfHomeBillboard {
   position: relative;
   isolation: isolate;
@@ -317,38 +221,31 @@ body:not(:has(> .videoPlayerContainer)) #itemDetailPage .itemBackdrop[data-nf-pe
   z-index: -1;
   inset: 0;
   content: "";
-  background: linear-gradient(90deg, rgb(0 0 0 / .94), rgb(0 0 0 / .42) 49%, transparent 84%),
-              linear-gradient(0deg, #000 0%, rgb(0 0 0 / .38) 31%, transparent 62%);
+  background: linear-gradient(90deg, rgb(0 0 0 / .91), rgb(0 0 0 / .40) 49%, transparent 84%),
+              linear-gradient(0deg, #000 0%, rgb(0 0 0 / .33) 31%, transparent 62%);
   pointer-events: none;
 }
 #nfHomeBillboard .nfh-copy { max-width: min(100%, 43rem); min-width: 0; }
-#nfHomeBillboard .nfh-kicker { color: #d7d7d7; font-size: .78rem; font-weight: 750; letter-spacing: .16em; text-transform: uppercase; }
+#nfHomeBillboard .nfh-kicker { color: #ddd; font-size: .78rem; font-weight: 750; letter-spacing: .16em; text-transform: uppercase; }
 #nfHomeBillboard .nfh-kicker b { font-size: 1.12rem; color: var(--nf-red); margin-inline-end: .3em; }
 #nfHomeBillboard h2 { margin: .28em 0 .2em; font-size: clamp(2.15rem, 4.7vw, 4.8rem); line-height: 1.03; font-weight: 850; text-wrap: balance; overflow-wrap: anywhere; }
-#nfHomeBillboard .nfh-meta { margin: .7rem 0; font-size: .9rem; font-weight: 700; color: #e2e2e2; }
-#nfHomeBillboard .nfh-overview { margin: .75rem 0 0; color: #ebebeb; max-width: 49ch; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+#nfHomeBillboard .nfh-meta { margin: .7rem 0; font-size: .9rem; font-weight: 700; }
+#nfHomeBillboard .nfh-overview { margin: .75rem 0 0; color: #eee; max-width: 49ch; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 #nfHomeBillboard p:empty { display: none; }
 #nfHomeBillboard .nfh-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.03rem; }
 #nfHomeBillboard .nfh-actions a { display: inline-flex; align-items: center; gap: .5rem; min-height: 42px; box-sizing: border-box; padding: .45rem 1.1rem; border-radius: .25rem; text-decoration: none; font-weight: 750; }
-#nfHomeBillboard .nfh-play { color: #000; background: #fff; }
+#nfHomeBillboard .nfh-play { color: #000; background: white; }
 #nfHomeBillboard .nfh-info { color: #fff; background: rgb(109 109 110 / .8); }
 #nfHomeBillboard .nfh-play:hover { background: #dedede; }
 #nfHomeBillboard .nfh-info:hover { background: #575757; }
 #nfHomeBillboard .nfh-nav { display: flex; align-items: center; position: absolute; inset-inline-start: clamp(20px, 4vw, 80px); bottom: clamp(9px, 2.5vh, 22px); }
 #nfHomeBillboard .nfh-nav button { position: relative; width: 30px; height: 30px; border: 0; padding: 0; background: transparent; color: #fff; cursor: pointer; }
-#nfHomeBillboard .nfh-dot::before { content: ""; display: block; width: 8px; height: 8px; margin: auto; border-radius: 50%; background: #6b6b6b; }
+#nfHomeBillboard .nfh-dot::before { content: ""; display: block; width: 8px; height: 8px; margin: auto; border-radius: 50%; background: #8c8c8c; }
 #nfHomeBillboard .nfh-dot[aria-current="true"]::before { background: var(--nf-red); }
-#nfHomeBillboard :is(button, a):focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+#nfHomeBillboard :is(button, a):focus-visible { outline: 2px solid white; outline-offset: 2px; }
 @media (max-width: 760px) {
   #nfHomeBillboard { min-height: clamp(365px, 60vh, 490px); }
   #nfHomeBillboard .nfh-art { background-position: 61% center; }
-  #nfHomeBillboard::before { background: linear-gradient(0deg, #000 0%, rgb(0 0 0 / .8) 35%, transparent 92%); }
+  #nfHomeBillboard::before { background: linear-gradient(0deg, #000 0%, rgb(0 0 0 / .78) 35%, transparent 92%); }
   #nfHomeBillboard .nfh-overview { -webkit-line-clamp: 2; }
 }
-
-/* 9. Scrollbars: graphite, never blue. */
-* { scrollbar-color: #3a3a3a #000; scrollbar-width: thin; }
-::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-track { background: #000; }
-::-webkit-scrollbar-thumb { background: #3a3a3a; border-radius: 6px; }
-::-webkit-scrollbar-thumb:hover { background: #4d4d4d; }
