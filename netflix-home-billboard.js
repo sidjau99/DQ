@@ -1,4 +1,4 @@
-/* Jellyfin Web 12: Home carousel for up to five top-rated movies from this year and the previous two. */
+/* Jellyfin Web 12: Home carousel for up to ten top-rated movies from this year and the previous two. */
 (function () {
   'use strict';
   if (window.__nfElegantFinHomeBillboard) return;
@@ -92,17 +92,17 @@
         top.push({ item: item, rating: rating, release: release });
       });
       top.sort(rank);
-      top = top.slice(0, 5);
+      top = top.slice(0, 10);
       start += items.length;
       var total = Number(result.TotalRecordCount);
       if (!newIds || (total > 0 ? start >= total : items.length < limit)) break;
       // The server sorts by rating first. A lower-rated last result means subsequent
       // pages cannot beat fifth place; read through equal ratings to break ties.
       var lastRating = Number(items[items.length - 1] && items[items.length - 1].CommunityRating);
-      if (top.length === 5 && Number.isFinite(lastRating) && lastRating > 0 && lastRating < top[4].rating) break;
+      if (top.length === 10 && Number.isFinite(lastRating) && lastRating > 0 && lastRating < top[9].rating) break;
     }
     if (!active(s)) return [];
-    // Shuffle only after choosing the five highest-rated eligible films.
+    // Shuffle only after choosing the ten highest-rated eligible films.
     for (var i = top.length - 1; i > 0; i--) {
       var j = Math.floor(Math.random() * (i + 1));
       var entry = top[i]; top[i] = top[j]; top[j] = entry;
@@ -178,6 +178,15 @@
 #nfHomeBillboard .nfh-info:hover { background: #575757; }
 #nfHomeBillboard .nfh-nav { display: flex; align-items: center; position: absolute; inset-inline-start: clamp(20px, 4vw, 80px); bottom: clamp(9px, 2.5vh, 22px); }
 #nfHomeBillboard .nfh-nav button { position: relative; width: 30px; height: 30px; border: 0; padding: 0; background: transparent; color: #fff; cursor: pointer; }
+#nfHomeBillboard .nfh-arrow { position: absolute; top: 50%; transform: translateY(-50%); z-index: 3; width: clamp(34px, 3vw, 46px); height: clamp(64px, 9vh, 86px); padding: 0; border: 0; background: linear-gradient(90deg, rgb(0 0 0 / .55), rgb(0 0 0 / .28)); color: #fff; font-size: clamp(24px, 2.4vw, 34px); line-height: 1; cursor: pointer; opacity: 0; transition: opacity .18s ease, background .18s ease; }
+#nfHomeBillboard .nfh-prev { inset-inline-start: 0; border-start-end-radius: .25rem; border-end-end-radius: .25rem; }
+#nfHomeBillboard .nfh-next { inset-inline-end: 0; border-start-start-radius: .25rem; border-end-start-radius: .25rem; }
+#nfHomeBillboard:hover .nfh-arrow, #nfHomeBillboard .nfh-arrow:focus-visible { opacity: 1; }
+#nfHomeBillboard .nfh-arrow:hover { background: rgb(0 0 0 / .72); }
+@media (max-width: 760px) {
+  #nfHomeBillboard .nfh-arrow { opacity: 1; width: 30px; height: 54px; font-size: 20px; background: rgb(0 0 0 / .42); }
+}
+
 #nfHomeBillboard .nfh-dot::before { content: ""; display: block; width: 8px; height: 8px; margin: auto; border-radius: 50%; background: #8c8c8c; }
 #nfHomeBillboard .nfh-dot[aria-current="true"]::before { background: var(--nf-red, #e50914); }
 #nfHomeBillboard :is(button, a):focus-visible { outline: 2px solid white; outline-offset: 2px; }
@@ -274,6 +283,26 @@
       function label() { pause.textContent = paused ? '▶' : 'Ⅱ'; pause.setAttribute('aria-label', paused ? 'Putar slide otomatis' : 'Jeda slide otomatis'); }
       pause.addEventListener('click', function () { paused = !paused; label(); restart(); });
       label(); nav.appendChild(pause);
+    }
+    if (slides.length > 1) {
+      // Prev / next arrows over the artwork.
+      var mkArrow = function (cls, glyph, label) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'nfh-arrow ' + cls;
+        b.textContent = glyph;
+        b.setAttribute('aria-label', label);
+        b.addEventListener('click', function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          render((index + (cls === 'nfh-prev' ? -1 : 1) + slides.length) % slides.length);
+          restart();
+        });
+        box.appendChild(b);
+        return b;
+      };
+      mkArrow('nfh-prev', '\u2039', 'Slide sebelumnya');
+      mkArrow('nfh-next', '\u203A', 'Slide berikutnya');
     }
     if (slides.length > 1) {
       box.addEventListener('pointerdown', function (ev) {

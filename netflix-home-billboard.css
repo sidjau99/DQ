@@ -57,3 +57,12 @@
   #nfHomeBillboard::before { background: linear-gradient(0deg, #000 0%, rgb(0 0 0 / .78) 35%, transparent 92%); }
   #nfHomeBillboard .nfh-overview { -webkit-line-clamp: 2; }
 }
+
+#nfHomeBillboard .nfh-arrow { position: absolute; top: 50%; transform: translateY(-50%); z-index: 3; width: clamp(34px, 3vw, 46px); height: clamp(64px, 9vh, 86px); padding: 0; border: 0; background: linear-gradient(90deg, rgb(0 0 0 / .55), rgb(0 0 0 / .28)); color: #fff; font-size: clamp(24px, 2.4vw, 34px); line-height: 1; cursor: pointer; opacity: 0; transition: opacity .18s ease, background .18s ease; }
+#nfHomeBillboard .nfh-prev { inset-inline-start: 0; border-start-end-radius: .25rem; border-end-end-radius: .25rem; }
+#nfHomeBillboard .nfh-next { inset-inline-end: 0; border-start-start-radius: .25rem; border-end-start-radius: .25rem; }
+#nfHomeBillboard:hover .nfh-arrow, #nfHomeBillboard .nfh-arrow:focus-visible { opacity: 1; }
+#nfHomeBillboard .nfh-arrow:hover { background: rgb(0 0 0 / .72); }
+@media (max-width: 760px) {
+  #nfHomeBillboard .nfh-arrow { opacity: 1; width: 30px; height: 54px; font-size: 20px; background: rgb(0 0 0 / .42); }
+}
