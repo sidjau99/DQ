@@ -19,6 +19,19 @@ Custom CSS = keempat import upstream + satu blok `:root` warna:
 
 `netflix-blackred-colors.css` sudah memuat keempat import upstream, jadi bisa juga dipakai sebagai satu-satunya baris Custom CSS.
 
+Kalau memakai carousel Home, tambahkan satu baris setelahnya:
+
+```css
+@import url("https://cdn.jsdelivr.net/gh/sidjau99/DQ@<commit>/netflix-home-billboard.css");
+```
+
+dan dua script berikut di Custom JavaScript / File Transformation:
+
+```js
+// https://cdn.jsdelivr.net/gh/sidjau99/DQ@<commit>/netflix-home-billboard.js
+// https://cdn.jsdelivr.net/gh/sidjau99/DQ@<commit>/nf-detail-backdrop.js
+```
+
 ## Palet
 
 | Variable | Nilai | Dipakai untuk |
@@ -37,12 +50,15 @@ Ubah nilai di blok `:root` kalau mau nuansa lain; jangan menambah selector.
 
 ## Isi repo
 
-| File | Keterangan |
-| --- | --- |
-| `netflix-blackred-colors.css` | palet hitam / grafit / merah di atas ElegantFin JF12. Hanya variabel `:root`, tanpa selector tambahan |
-| `README.md` | dokumen ini |
+| File | Wajib? | Keterangan |
+| --- | --- | --- |
+| `netflix-blackred-colors.css` | ya | palet hitam / grafit / merah. Hanya variabel `:root`, tanpa selector tambahan |
+| `netflix-home-billboard.css` | opsional | hanya selector `#nfHomeBillboard`; wajib kalau memakai script carousel |
+| `netflix-home-billboard.js` | opsional | carousel Home (slide backdrop, Play / More Info, dots) |
+| `nf-detail-backdrop.js` | opsional | memasang backdrop halaman detail dengan `tag` benar + fallback poster blur |
+| `README.md` | — | dokumen ini |
 
-Tidak ada file lain. Semua CSS/JS lama (05-netflix, netflix-elegantfin-jf12, netflix-blackred-jf12, netflix.js, netflix-movie-detail.js, actor-banner.js, netflix-home-billboard.js, nf-detail-backdrop.js) sudah dihapus; salinannya tetap ada di riwayat git kalau suatu saat perlu diambil lagi.
+Kalau hanya ingin warna, pakai `netflix-blackred-colors.css` saja. Dua script tidak menyentuh layout: billboard hanya menambah elemen di Home, backdrop hanya melukis `#itemBackdrop`.
 
 ## Catatan
 

@@ -1,0 +1,342 @@
+/* Jellyfin Web 12: Home carousel for up to five top-rated movies from this year and the previous two. */
+(function () {
+  'use strict';
+  if (window.__nfElegantFinHomeBillboard) return;
+  window.__nfElegantFinHomeBillboard = true;
+
+  var state = null, frame = 0;
+  var motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function home() {
+    var route = location.hash.slice(1).split('?');
+    var tab = new URLSearchParams(route[1] || '').get('tab');
+    if (!/^(?:\/?|\/?home\/?)$/.test(route[0]) || (tab && tab !== '0')) return null;
+    return Array.from(document.querySelectorAll('#homeTab .homeSectionsContainer, .homePage .homeSectionsContainer, #homePage .homeSectionsContainer')).find(function (host) {
+      return !host.closest('.hide, [hidden], #favoritesTab, [aria-hidden="true"]') && host.getClientRects().length;
+    });
+  }
+
+  function active(s) { return state === s && home() === s.host; }
+  function nativeMediaBar() {
+    var el = document.querySelector('#slides-container, #nfBillboard');
+    return el && !el.closest('.hide, [hidden]') && el.getClientRects().length;
+  }
+  function reset() {
+    if (!state) return;
+    clearInterval(state.timer);
+    if (state.box) state.box.remove();
+    state = null;
+  }
+
+  function detail(s, item) {
+    var query = new URLSearchParams({ id: item.Id });
+    var server = item.ServerId || (typeof s.client.serverId === 'function' && s.client.serverId());
+    if (server) query.set('serverId', server);
+    return '#/details?' + query.toString();
+  }
+
+  function getArtwork(client, item) {
+    if (!item || item.Type !== 'Movie' || !item.Name || !item.Id) return null;
+    var choices = [];
+    if (item.BackdropImageTags && item.BackdropImageTags[0]) choices.push({ type: 'Backdrop', tag: item.BackdropImageTags[0], index: 0 });
+    if (item.ImageTags && item.ImageTags.Thumb) choices.push({ type: 'Thumb', tag: item.ImageTags.Thumb });
+    var getUrl = client.getScaledImageUrl || client.getImageUrl;
+    return new Promise(function (resolve) {
+      var image = new Image();
+      var timeout = setTimeout(function () { resolve(null); }, 5000);
+      function next() {
+        if (!choices.length || typeof getUrl !== 'function') { clearTimeout(timeout); resolve(null); return; }
+        var options = Object.assign(choices.shift(), { maxWidth: 1920, quality: 87 });
+        var url;
+        try { url = getUrl.call(client, item.Id, options); } catch (_) { next(); return; }
+        if (!url) { next(); return; }
+        image.onload = function () { clearTimeout(timeout); resolve({ item: item, url: url }); };
+        image.onerror = next;
+        image.src = url;
+      }
+      next();
+    });
+  }
+
+  async function collect(s) {
+    var now = new Date();
+    var year = now.getFullYear();
+    var firstYear = year - 2;
+    var today = year + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+    var seen = new Set(), top = [], start = 0, limit = 100;
+    var options = {
+      IncludeItemTypes: 'Movie', Years: [year, year - 1, firstYear].join(','), Recursive: true,
+      Fields: 'Overview', SortBy: 'CommunityRating,ProductionYear,PremiereDate,SortName', SortOrder: 'Descending',
+      Limit: limit, ImageTypeLimit: 1, EnableImageTypes: 'Backdrop,Thumb', EnableTotalRecordCount: true
+    };
+    function rank(a, b) {
+      return b.rating - a.rating || b.release.localeCompare(a.release) || a.item.Id.localeCompare(b.item.Id);
+    }
+    while (active(s)) {
+      var result = await s.client.getItems(s.user, Object.assign({ StartIndex: start }, options));
+      if (!active(s)) return [];
+      var items = result && Array.isArray(result.Items) ? result.Items : [];
+      if (!items.length) break;
+      var newIds = 0;
+      items.forEach(function (item) {
+        if (!item || !item.Id || seen.has(item.Id)) return;
+        seen.add(item.Id);
+        newIds++;
+        if (item.Type !== 'Movie' || !item.Name || item.IsPlaceHolder || item.LocationType === 'Virtual') return;
+        var rating = Number(item.CommunityRating);
+        if (!Number.isFinite(rating) || rating <= 0) return;
+        var date = (String(item.PremiereDate || '').match(/^\d{4}-\d{2}-\d{2}(?=T|$)/) || [])[0];
+        var releaseYear = Number(item.ProductionYear) || Number(date && date.slice(0, 4));
+        if (!Number.isInteger(releaseYear) || releaseYear < firstYear || releaseYear > year || (date && date > today)) return;
+        var release = date && Number(date.slice(0, 4)) === releaseYear ? date : String(releaseYear) + '-01-01';
+        top.push({ item: item, rating: rating, release: release });
+      });
+      top.sort(rank);
+      top = top.slice(0, 5);
+      start += items.length;
+      var total = Number(result.TotalRecordCount);
+      if (!newIds || (total > 0 ? start >= total : items.length < limit)) break;
+      // The server sorts by rating first. A lower-rated last result means subsequent
+      // pages cannot beat fifth place; read through equal ratings to break ties.
+      var lastRating = Number(items[items.length - 1] && items[items.length - 1].CommunityRating);
+      if (top.length === 5 && Number.isFinite(lastRating) && lastRating > 0 && lastRating < top[4].rating) break;
+    }
+    if (!active(s)) return [];
+    // Shuffle only after choosing the five highest-rated eligible films.
+    for (var i = top.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var entry = top[i]; top[i] = top[j]; top[j] = entry;
+    }
+    return Promise.all(top.map(async function (entry) {
+      return (await getArtwork(s.client, entry.item)) || { item: entry.item, url: null };
+    }));
+  }
+
+  function findPlay(host, id) {
+    var cards = host.querySelectorAll('.card[data-id]');
+    for (var i = 0; i < cards.length; i++) {
+      if (cards[i].dataset.id !== id) continue;
+      var button = cards[i].querySelector('[data-action="play"]');
+      if (button) return button;
+      if (cards[i].dataset.action === 'play') return cards[i];
+    }
+    return null;
+  }
+
+  /* Keep Home usable even when a Jellyfin client skips the optional theme CSS.
+     This fallback mirrors section 6 of netflix-elegantfin-jf12.css. */
+  function ensureBillboardStyles(box) {
+    if (document.getElementById('nfHomeBillboardFallback')) return;
+    var outer = getComputedStyle(box);
+    var art = getComputedStyle(box.querySelector('.nfh-art'));
+    if (outer.display === 'flex' && outer.isolation === 'isolate' && art.position === 'absolute') return;
+    var style = document.createElement('style');
+    style.id = 'nfHomeBillboardFallback';
+    style.textContent = `
+#nfHomeBillboard {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-height: clamp(420px, 67vh, 710px);
+  align-items: flex-end;
+  box-sizing: border-box;
+  overflow: hidden;
+  margin: 0 0 clamp(18px, 3vw, 44px);
+  padding: 44px clamp(20px, 4vw, 80px) clamp(58px, 8vh, 82px);
+  color: #fff;
+  background: #141414;
+}
+#nfHomeBillboard .nfh-art {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  background-size: cover;
+  background-position: center 29%;
+  background-repeat: no-repeat;
+}
+#nfHomeBillboard::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: "";
+  background: linear-gradient(90deg, rgb(0 0 0 / .91), rgb(0 0 0 / .40) 49%, transparent 84%),
+              linear-gradient(0deg, #141414 0%, rgb(20 20 20 / .33) 31%, transparent 62%);
+  pointer-events: none;
+}
+#nfHomeBillboard .nfh-copy { max-width: min(100%, 43rem); min-width: 0; }
+#nfHomeBillboard .nfh-kicker { color: #ddd; font-size: .78rem; font-weight: 750; letter-spacing: .16em; text-transform: uppercase; }
+#nfHomeBillboard .nfh-kicker b { font-size: 1.12rem; color: var(--nf-red, #e50914); margin-inline-end: .3em; }
+#nfHomeBillboard h2 { margin: .28em 0 .2em; font-size: clamp(2.15rem, 4.7vw, 4.8rem); line-height: 1.03; font-weight: 850; text-wrap: balance; overflow-wrap: anywhere; }
+#nfHomeBillboard .nfh-meta { margin: .7rem 0; font-size: .9rem; font-weight: 700; }
+#nfHomeBillboard .nfh-overview { margin: .75rem 0 0; color: #eee; max-width: 49ch; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+#nfHomeBillboard p:empty { display: none; }
+#nfHomeBillboard .nfh-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.03rem; }
+#nfHomeBillboard .nfh-actions a { display: inline-flex; align-items: center; gap: .5rem; min-height: 42px; box-sizing: border-box; padding: .45rem 1.1rem; border-radius: .25rem; text-decoration: none; font-weight: 750; }
+#nfHomeBillboard .nfh-play { color: #141414; background: white; }
+#nfHomeBillboard .nfh-info { color: #fff; background: rgb(109 109 110 / .8); }
+#nfHomeBillboard .nfh-play:hover { background: #dedede; }
+#nfHomeBillboard .nfh-info:hover { background: #575757; }
+#nfHomeBillboard .nfh-nav { display: flex; align-items: center; position: absolute; inset-inline-start: clamp(20px, 4vw, 80px); bottom: clamp(9px, 2.5vh, 22px); }
+#nfHomeBillboard .nfh-nav button { position: relative; width: 30px; height: 30px; border: 0; padding: 0; background: transparent; color: #fff; cursor: pointer; }
+#nfHomeBillboard .nfh-dot::before { content: ""; display: block; width: 8px; height: 8px; margin: auto; border-radius: 50%; background: #8c8c8c; }
+#nfHomeBillboard .nfh-dot[aria-current="true"]::before { background: var(--nf-red, #e50914); }
+#nfHomeBillboard :is(button, a):focus-visible { outline: 2px solid white; outline-offset: 2px; }
+@media (max-width: 760px) {
+  #nfHomeBillboard { min-height: clamp(365px, 60vh, 490px); }
+  #nfHomeBillboard .nfh-art { background-position: 61% center; }
+  #nfHomeBillboard::before { background: linear-gradient(0deg, #141414 0%, rgb(20 20 20 / .78) 35%, transparent 92%); }
+  #nfHomeBillboard .nfh-overview { -webkit-line-clamp: 2; }
+}
+`;
+    document.head.appendChild(style);
+  }
+
+  function mount(s, slides) {
+    var box = document.createElement('section');
+    box.id = 'nfHomeBillboard';
+    box.setAttribute('aria-label', 'Pilihan dari koleksi');
+    box.style.touchAction = 'pan-y pinch-zoom';
+    box.innerHTML = '<div class="nfh-art" aria-hidden="true"></div><div class="nfh-art" aria-hidden="true"></div><div class="nfh-copy">' +
+      '<div class="nfh-kicker"><b aria-hidden="true">N</b> <span></span></div><h2></h2><p class="nfh-meta"></p><p class="nfh-overview"></p>' +
+      '<div class="nfh-actions"><a class="nfh-play">▶ <span>Play</span></a><a class="nfh-info">ⓘ <span>More Info</span></a></div></div>' +
+      '<div class="nfh-nav" aria-label="Kontrol carousel"></div>';
+    var q = function (sel) { return box.querySelector(sel); };
+    var backdropLink = document.createElement('a');
+    backdropLink.className = 'nfh-backdrop-link';
+    backdropLink.style.cssText = 'position:absolute;inset:0;z-index:1;cursor:pointer;outline-offset:-4px';
+    box.insertBefore(backdropLink, q('.nfh-copy'));
+    // The scrim and image stay behind the link; controls remain independently clickable.
+    Object.assign(q('.nfh-actions').style, { position: 'relative', zIndex: '2' });
+    var index = 0, paused = motion.matches, hovering = false, dots = [];
+    var nav = q('.nfh-nav'), play = q('.nfh-play'), info = q('.nfh-info');
+    nav.style.zIndex = '2';
+    var pause;
+    var layers = box.querySelectorAll('.nfh-art'), front = 0, fade = null, copyFade = null;
+    var copy = q('.nfh-copy'), rendered = false;
+    var gesture = null, ignoreClicksUntil = 0;
+    layers[1].style.opacity = '0';
+    function showArtwork(url) {
+      var image = url ? 'url(' + JSON.stringify(url) + ')' : 'none';
+      if (!rendered) { layers[front].style.backgroundImage = image; return; }
+      if (fade) { fade.cancel(); fade = null; }
+      if (copyFade) { copyFade.cancel(); copyFade = null; }
+      var current = layers[front];
+      front = 1 - front;
+      var incoming = layers[front];
+      current.style.zIndex = '-3';
+      incoming.style.zIndex = '-2';
+      incoming.style.opacity = '1';
+      incoming.style.backgroundImage = image;
+      if (!motion.matches && typeof incoming.animate === 'function') {
+        fade = incoming.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 650, easing: 'ease-in-out' });
+        copyFade = copy.animate([{ opacity: 0.25 }, { opacity: 1 }], { duration: 360, easing: 'ease-out' });
+      }
+    }
+    function render(i) {
+      if (rendered && index === i) return;
+      index = i;
+      var slide = slides[i], item = slide.item;
+      showArtwork(slide.url);
+      rendered = true;
+      q('.nfh-kicker span').textContent = item.Type === 'Series' ? 'Serial' : 'Film';
+      q('h2').textContent = item.Name;
+      var duration = item.RunTimeTicks ? Math.round(item.RunTimeTicks / 600000000) + 'm' : '';
+      var score = Number(item.CommunityRating) > 0 ? '★ ' + Number(item.CommunityRating).toFixed(1) : '';
+      q('.nfh-meta').textContent = [item.ProductionYear, item.OfficialRating, duration, score].filter(Boolean).join('  ·  ');
+      q('.nfh-overview').textContent = item.Overview || '';
+      backdropLink.href = play.href = info.href = detail(s, item);
+      backdropLink.setAttribute('aria-label', 'Buka detail: ' + item.Name);
+      dots.forEach(function (dot, k) { dot.setAttribute('aria-current', k === i ? 'true' : 'false'); });
+    }
+    play.addEventListener('click', function (event) {
+      var item = slides[index].item;
+      var button = findPlay(s.host, item.Id);
+      if (button) { event.preventDefault(); button.click(); }
+    });
+    function restart() {
+      clearInterval(s.timer);
+      if (!paused && slides.length > 1) s.timer = setInterval(function () {
+        if (active(s) && !document.hidden && !hovering && !gesture && !box.contains(document.activeElement)) render((index + 1) % slides.length);
+      }, 8000);
+    }
+    if (slides.length > 1) {
+      slides.forEach(function (slide, i) {
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'nfh-dot';
+        button.setAttribute('aria-label', 'Slide ' + (i + 1) + ': ' + slide.item.Name);
+        button.addEventListener('click', function () { render(i); restart(); });
+        nav.appendChild(button); dots.push(button);
+      });
+      pause = document.createElement('button');
+      pause.type = 'button';
+      pause.className = 'nfh-pause';
+      function label() { pause.textContent = paused ? '▶' : 'Ⅱ'; pause.setAttribute('aria-label', paused ? 'Putar slide otomatis' : 'Jeda slide otomatis'); }
+      pause.addEventListener('click', function () { paused = !paused; label(); restart(); });
+      label(); nav.appendChild(pause);
+    }
+    if (slides.length > 1) {
+      box.addEventListener('pointerdown', function (ev) {
+        if (ev.pointerType !== 'touch' || !ev.isPrimary) return;
+        ignoreClicksUntil = 0;
+        if (ev.target.closest('.nfh-actions, .nfh-nav')) return;
+        gesture = { id: ev.pointerId, x: ev.clientX, y: ev.clientY };
+      });
+      box.addEventListener('pointerup', function (ev) {
+        if (!gesture || gesture.id !== ev.pointerId) return;
+        var dx = ev.clientX - gesture.x, dy = ev.clientY - gesture.y;
+        gesture = null;
+        if (Math.max(Math.abs(dx), Math.abs(dy)) > 12) ignoreClicksUntil = Date.now() + 450;
+        var threshold = Math.min(72, Math.max(40, box.clientWidth * 0.10));
+        if (Math.abs(dx) >= threshold && Math.abs(dx) > 1.25 * Math.abs(dy)) {
+          render((index + (dx < 0 ? 1 : -1) + slides.length) % slides.length);
+          restart();
+        }
+      });
+      box.addEventListener('pointercancel', function (ev) {
+        if (gesture && gesture.id === ev.pointerId) gesture = null;
+      });
+      backdropLink.addEventListener('click', function (ev) {
+        if (ev.detail !== 0 && Date.now() < ignoreClicksUntil) {
+          ev.preventDefault();
+          ev.stopPropagation();
+        }
+      });
+    }
+    box.addEventListener('mouseenter', function () { hovering = true; });
+    box.addEventListener('mouseleave', function () { hovering = false; });
+    render(0);
+    s.box = box;
+    s.host.insertBefore(box, s.host.firstChild);
+    ensureBillboardStyles(box);
+    restart();
+  }
+
+  function refresh() {
+    var host = home(), client = window.ApiClient;
+    if (!host || !client || nativeMediaBar() || typeof client.getCurrentUserId !== 'function' || typeof client.getItems !== 'function') { reset(); return; }
+    var user = client.getCurrentUserId();
+    if (!user) { reset(); return; }
+    if (state && (state.host !== host || state.user !== user || state.client !== client || (state.box && !state.box.isConnected))) reset();
+    if (state) return;
+    var attempt = state = { host: host, client: client, user: user, box: null, timer: 0 };
+    collect(attempt).then(function (slides) {
+      if (active(attempt) && !nativeMediaBar() && slides.length) mount(attempt, slides);
+      else if (state === attempt && !slides.length) setTimeout(function () {
+        if (state === attempt && !attempt.box) reset();
+      }, 5000);
+    }).catch(function () { if (state === attempt) reset(); });
+  }
+  function schedule() {
+    if (!frame) frame = requestAnimationFrame(function () { frame = 0; refresh(); });
+  }
+  function start() {
+    new MutationObserver(function () { if (state || document.querySelector('.homeSectionsContainer')) schedule(); })
+      .observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'aria-hidden'] });
+    window.addEventListener('hashchange', schedule);
+    var tries = 0;
+    var boot = setInterval(function () { schedule(); if (++tries >= 30) clearInterval(boot); }, 700);
+    schedule();
+  }
+  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start, { once: true });
+})();
