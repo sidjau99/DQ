@@ -78,3 +78,10 @@
     linear-gradient(to right, rgb(0 0 0 / .83), rgb(0 0 0 / .42) 40%, transparent 76%),
     linear-gradient(to top, #000, rgb(0 0 0 / .2) 39%, transparent 65%);
 }
+
+/* Login card: the stock ElegantFin rule hard-codes a navy tint
+   (rgba(30,40,54,.7)), which cannot be reached through a variable.
+   This is the only selector in the file, and it only swaps that colour. */
+#loginPage .padded-left.padded-right.padded-bottom-page {
+  background: rgb(22 22 22 / .74);
+}
