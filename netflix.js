@@ -135,6 +135,8 @@
   function buildBillboard() {
     if (!CFG.billboard || !isHome()) return;
     if (document.getElementById('nfBillboard')) return;
+    /* The dedicated netflix-home-billboard.js owns the home hero now. */
+    if (document.getElementById('nfHomeBillboard') || window.__nfHomeBillboard) return;
 
     var host = document.querySelector('.homeSectionsContainer') ||
                document.getElementById('homePage');
