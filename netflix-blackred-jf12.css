@@ -44,11 +44,13 @@
   --backgroundGradient: var(--nf-ink);
   --cardBackgroundGradient: var(--nf-card);
 
-  --headerColor: var(--nf-ink);
-  --headerBackground: var(--nf-ink);
-  --headerColorGradient: linear-gradient(180deg, rgb(0 0 0 / .82), transparent);
+  --headerColor: rgba(0, 0, 0, .34);
+  --headerBackground: var(--headerColorGradient);
+  --headerColorGradient: linear-gradient(180deg, rgb(0 0 0 / .86) 0%, rgb(0 0 0 / .50) 46%, transparent 94%);
   --headerColorGradientAlt: var(--headerColorGradient);
-  --appBarColor: var(--nf-ink);
+  --headerBlurMask: linear-gradient(180deg, #fff 55%, rgb(255 255 255 / .85) 82%, transparent);
+  --appBarColor: var(--headerBackground);
+  --appBarBlurStrength: blur(18px) saturate(145%);
   --appBarBorder: none;
   --appBarSeamlessBlur: none;
   --drawerColor: #0d0d0d;
@@ -99,26 +101,24 @@ html, body, .backgroundContainer, .mainAnimatedPage, .pageContainer {
   background-color: var(--nf-ink) !important;
 }
 
-/* Header: only recolor. Never strip its gradient, or the soft fade over the
-   billboard disappears and the hero title gets clipped. */
-.skinHeader, .skinHeader-withBackground, .appBar, .MuiAppBar-root, .mainDrawer {
-  background-color: transparent;
-  border: 0;
-  box-shadow: none;
+/* Header: frosted, translucent, fading into the billboard like Netflix.
+   It must stay transparent-with-blur; a solid bar cuts the hero title off. */
+.skinHeader, .skinHeader-blurred, .skinHeader-withBackground,
+.headerTabs, .headerTabsInner, .appBar, .MuiAppBar-root {
+  background-color: transparent !important;
+  background-image: var(--headerColorGradient) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: blur(16px) saturate(145%);
+  backdrop-filter: blur(16px) saturate(145%);
 }
 
-.headerTabs, .headerTabsInner {
-  background-color: transparent;
-}
-
-/* The stock header scrim is a black-to-transparent gradient on the app bar. */
-.appBar, .MuiAppBar-root {
-  background-image: linear-gradient(180deg, rgb(0 0 0 / .88), rgb(0 0 0 / .55) 62%, transparent);
-}
+.mainDrawer { background-color: #0d0d0d; }
 
 .headerTabs.semiTransparent, .skinHeader.semiTransparent {
-  background-color: rgb(0 0 0 / .62) !important;
-  backdrop-filter: blur(14px) saturate(120%);
+  background-color: rgb(0 0 0 / .58) !important;
+  background-image: none !important;
+  backdrop-filter: blur(18px) saturate(120%);
 }
 
 /* Dialogs and popovers only.
