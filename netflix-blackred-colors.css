@@ -1,0 +1,79 @@
+/* Jellyfin 12 — ElegantFin, black / graphite / red palette.
+   Palette variables only. No layout, no new selectors, no JS.
+   Stack the same four upstream imports you already use. */
+
+@import url("https://cdn.jsdelivr.net/gh/lscambo13/ElegantFin@main/Theme/ElegantFin-jellyfin-theme-build-latest-minified.css");
+@import url("https://cdn.jsdelivr.net/gh/lscambo13/ElegantFin@main/Theme/assets/add-ons/media-bar-plugin-support-latest-min.css");
+@import url("https://cdn.jsdelivr.net/gh/mihaif7/elegantfin-jf12@main/Theme/ElegantFin-jf12-modern-latest.css");
+@import url("https://cdn.jsdelivr.net/gh/mihaif7/elegantfin-jf12@main/Theme/assets/add-ons/classic-navbar-latest.css");
+
+:root,
+:root[data-theme="light"] {
+  color-scheme: dark;
+
+  /* surfaces */
+  --nf-ink: #000;
+  --nf-bg: #000;
+  --nf-panel: #1a1a1a;
+  --nf-card: #171717;
+  --nf-line: #2a2a2a;
+
+  /* text */
+  --nf-text: #f2f2f2;
+  --nf-gray: #9c9c9c;
+
+  /* accent */
+  --nf-red: #e50914;
+  --nf-red-hi: #f6121d;
+  --nf-edge: rgba(255, 255, 255, .12);
+
+  --darkerGradientPoint: var(--nf-bg);
+  --darkerGradientPointAlpha: rgba(0, 0, 0, .9);
+  --lighterGradientPoint: var(--nf-panel);
+  --lighterGradientPointAlpha: rgba(26, 26, 26, .94);
+  --gradientPointAlpha: rgba(0, 0, 0, .35);
+  --backgroundGradient: var(--nf-bg);
+  --cardBackgroundGradient: var(--nf-card);
+
+  /* header keeps its own translucency — only the tint changes */
+  --headerColor: rgb(0 0 0 / .34);
+  --headerBackground: var(--headerColorGradient);
+  --headerColorGradient: linear-gradient(180deg, rgb(0 0 0 / .82) 0%, rgb(0 0 0 / .48) 46%, transparent 94%);
+  --headerColorGradientAlt: var(--headerColorGradient);
+  --appBarColor: var(--headerBackground);
+  --appBarBorder: none;
+  --appBarSeamlessBlur: none;
+  --drawerColor: #111111;
+
+  --borderColor: var(--nf-edge);
+  --darkerBorderColor: var(--nf-line);
+  --lighterBorderColor: rgba(255, 255, 255, .2);
+
+  --selectorBackgroundColor: #232323;
+  --selectorBackgroundColorAlpha: rgba(35, 35, 35, .75);
+  --tableBodyColor: var(--nf-card);
+  --textColor: var(--nf-text);
+  --dimTextColor: var(--nf-gray);
+  --fullContrastColor: #fff;
+  --zeroContrastColor: var(--nf-ink);
+
+  --accentColor: var(--nf-red);
+  --accentHoverColor: var(--nf-red-hi);
+  --semiTransparentAccentColor: rgba(229, 9, 20, .2);
+  --highlightOutlineColor: #fff;
+  --checkboxCheckedBgColor: var(--nf-red);
+
+  --btnPlayColor: #fff;
+  --btnPlayBorderColor: #fff;
+  --btnMiniPlayColor: #fff;
+  --btnMiniPlayBorderColor: #fff;
+  --btnSubmitColor: #c11119;
+  --btnSubmitBorderColor: #c11119;
+  --cardResumeProgressColor: var(--nf-red);
+  --osdSeekBarPlayedColor: var(--nf-red);
+  --hoverTabBackgroundColor: #ededed;
+
+  --ef12-mediaBarScrim:
+    linear-gradient(to right, rgb(0 0 0 / .83), rgb(0 0 0 / .42) 40%, transparent 76%),
+    linear-gradient(to top, #000, rgb(0 0 0 / .2) 39%, transparent 65%);
+}
