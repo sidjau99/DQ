@@ -99,23 +99,34 @@ html, body, .backgroundContainer, .mainAnimatedPage, .pageContainer {
   background-color: var(--nf-ink) !important;
 }
 
-.skinHeader, .skinHeader-withBackground, .headerTabs, .headerTabsInner,
-.appBar, .MuiAppBar-root, .mainDrawer {
-  background-color: var(--nf-ink) !important;
-  background-image: none !important;
-  border-bottom: 1px solid var(--nf-line);
+/* Header: only recolor. Never strip its gradient, or the soft fade over the
+   billboard disappears and the hero title gets clipped. */
+.skinHeader, .skinHeader-withBackground, .appBar, .MuiAppBar-root, .mainDrawer {
+  background-color: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.headerTabs, .headerTabsInner {
+  background-color: transparent;
+}
+
+/* The stock header scrim is a black-to-transparent gradient on the app bar. */
+.appBar, .MuiAppBar-root {
+  background-image: linear-gradient(180deg, rgb(0 0 0 / .88), rgb(0 0 0 / .55) 62%, transparent);
 }
 
 .headerTabs.semiTransparent, .skinHeader.semiTransparent {
-  background-color: rgb(0 0 0 / .72) !important;
+  background-color: rgb(0 0 0 / .62) !important;
   backdrop-filter: blur(14px) saturate(120%);
 }
 
-/* Dialogs, cards, popovers, dropdown menus. */
+/* Dialogs and popovers only.
+   Never touch .cardBox / .cardContent: the poster is painted there as a
+   background-image, and clearing it turns every cover into a gray plate. */
 :is(.dialog, .formDialog, .dialogContainer, .popover, .paperList, .selectContainer,
-    .cardBox, .cardContent, .itemSelectionPanel, .previewDialog) {
+    .itemSelectionPanel, .previewDialog) {
   background-color: #121212 !important;
-  background-image: none !important;
   border-color: var(--nf-line) !important;
 }
 
