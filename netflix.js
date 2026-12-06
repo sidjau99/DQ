@@ -275,138 +275,11 @@
      bangun blok header sendiri dan pindahkan tombol Play ke dalamnya. */
   var detailCache = {};
 
-  function buildDetailHead(page, item) {
-    if (!page || !item || !item.Name) return;
-    if (window.innerWidth < 768) return;
-    if (page.querySelector('.nf-head')) return;
+  /* Native Jellyfin 12 detail layout is left untouched: the old JS reshaped
+     poster/ribbon and produced a broken hero with a huge black gap. */
+  function buildDetailHead() {}
 
-    var pc = page.querySelector('.detailPagePrimaryContainer');
-    var ribbon = page.querySelector('.detailRibbon');
-    if (!pc || !ribbon) return;
-
-    var head = document.createElement('div');
-    head.className = 'nf-head';
-
-    var title = document.createElement('h1');
-    title.className = 'nf-title';
-    title.textContent = item.Name;
-    head.appendChild(title);
-
-    var meta = document.createElement('div');
-    meta.className = 'nf-meta';
-    var bits = [];
-    if (item.ProductionYear) bits.push('<span>' + item.ProductionYear + '</span>');
-    if (item.RunTimeTicks) bits.push('<span>' + Math.round(item.RunTimeTicks / 600000000) + 'm</span>');
-    if (item.OfficialRating) bits.push('<span class="nf-chip">' + item.OfficialRating + '</span>');
-    if (item.CommunityRating) bits.push('<span class="nf-score">★ ' + Number(item.CommunityRating).toFixed(1) + '</span>');
-    meta.innerHTML = bits.join('');
-    head.appendChild(meta);
-
-    var buttons = ribbon.querySelector('.mainDetailButtons');
-    if (buttons) head.appendChild(buttons);
-
-    pc.appendChild(head);
-    ribbon.style.setProperty('display', 'none', 'important');
-  }
-
-  function styleDetailPage(page) {
-    if (!page) return;
-    if (window.innerWidth < 768) return;
-
-    var imp = function (el, prop, val) {
-      if (el) el.style.setProperty(prop, val, 'important');
-    };
-
-    var wc = page.querySelector('.detailPageWrapperContainer');
-    var pc = page.querySelector('.detailPagePrimaryContainer');
-    var ribbon = page.querySelector('.detailRibbon');
-    var logo = page.querySelector('.detailLogo');
-
-    var imgc = null;
-    var containers = page.querySelectorAll('.detailImageContainer');
-    for (var ci = 0; ci < containers.length; ci++) {
-      if (containers[ci].querySelector('.card') && containers[ci].getClientRects().length) {
-        imgc = containers[ci];
-        break;
-      }
-    }
-
-    if (wc) {
-      imp(wc, 'min-height', '0');
-      imp(wc, 'display', 'block');
-    }
-
-    if (pc) {
-      imp(pc, 'display', 'flex');
-      imp(pc, 'align-items', 'center');
-      imp(pc, 'gap', '36px');
-      imp(pc, 'padding', '18px 4vw 0');
-      imp(pc, 'background', 'transparent');
-      imp(pc, 'overflow', 'visible');
-    }
-
-    if (imgc) {
-      imp(imgc, 'flex', '0 0 260px');
-      imp(imgc, 'width', '260px');
-      imp(imgc, 'max-width', '260px');
-      var card = imgc.querySelector('.card');
-      if (card) {
-        imp(card, 'position', 'relative');
-        imp(card, 'float', 'none');
-        imp(card, 'top', '0');
-        imp(card, 'left', '0');
-        imp(card, 'width', '260px');
-        imp(card, 'max-width', '260px');
-        imp(card, 'min-width', '0');
-        imp(card, 'max-height', '390px');
-        imp(card, 'margin', '0');
-        imp(card, 'z-index', '3');
-        var poster = card.querySelector('img');
-        if (poster) {
-          imp(poster, 'width', '100%');
-          imp(poster, 'height', 'auto');
-          imp(poster, 'max-height', '390px');
-          imp(poster, 'object-fit', 'contain');
-        }
-      }
-    }
-
-    if (ribbon) {
-      imp(ribbon, 'flex', '0 1 auto');
-      imp(ribbon, 'width', 'auto');
-      imp(ribbon, 'min-width', '0');
-      imp(ribbon, 'margin', '0');
-      imp(ribbon, 'height', 'auto');
-      imp(ribbon, 'padding', '0');
-      imp(ribbon, 'background', 'transparent');
-    }
-
-    if (logo) {
-      imp(logo, 'width', '280px');
-      imp(logo, 'height', '110px');
-      imp(logo, 'top', '26px');
-      imp(logo, 'left', '4vw');
-      imp(logo, 'right', 'auto');
-    }
-
-    var info = page.querySelector('.infoWrapper');
-    if (info) {
-      imp(info, 'flex', '0 0 auto');
-      imp(info, 'max-width', '100%');
-    }
-
-    var title = page.querySelector('.nameContainer .itemName');
-    if (title) {
-      imp(title, 'overflow', 'visible');
-      imp(title, 'white-space', 'normal');
-      imp(title, 'text-overflow', 'clip');
-    }
-
-    var prim = page.querySelector('.detailPagePrimaryContent');
-    if (prim) imp(prim, 'padding-left', '4vw');
-
-    page.setAttribute('data-nf-layout', '1');
-  }
+  function styleDetailPage() {}
 
   /* ---------- detail page: isi backdrop kalau item tidak punya ----------
      Struktur jellyfin-web 12.x:
@@ -452,8 +325,6 @@
     var id = detailId();
     if (!id) return;
 
-    styleDetailPage(page);
-
     if (page.getAttribute('data-nf-id') !== id) {
       page.setAttribute('data-nf-id', id);
       detailCache[id] = null;
@@ -474,7 +345,6 @@
         bd.removeAttribute('data-nf-checking');
         if (!it) return;
         detailCache[id] = it;
-        buildDetailHead(page, it);
         applyDetailBackdrop(page, bd, it, id);
       }).catch(function () {
         bd.removeAttribute('data-nf-checking');
