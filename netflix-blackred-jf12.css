@@ -44,13 +44,16 @@
   --backgroundGradient: var(--nf-ink);
   --cardBackgroundGradient: var(--nf-card);
 
-  --headerColor: rgba(0, 0, 0, .34);
-  --headerBackground: var(--headerColorGradient);
-  --headerColorGradient: linear-gradient(180deg, rgb(0 0 0 / .86) 0%, rgb(0 0 0 / .50) 46%, transparent 94%);
+  --headerColor: rgb(0 0 0 / .10);
+  --headerBackground: transparent;
+  --headerColorGradient: linear-gradient(180deg, rgb(0 0 0 / .70) 0%, rgb(0 0 0 / .40) 40%, rgb(0 0 0 / .14) 72%, transparent 100%);
   --headerColorGradientAlt: var(--headerColorGradient);
-  --headerBlurMask: linear-gradient(180deg, #fff 55%, rgb(255 255 255 / .85) 82%, transparent);
-  --appBarColor: var(--headerBackground);
-  --appBarBlurStrength: blur(18px) saturate(145%);
+  /* Long, feathered mask: the blur must die out well below the bar,
+     otherwise the header box reads as a hard rectangle. */
+  --headerBlurMask: linear-gradient(180deg, #fff 0%, #fff 46%, rgb(255 255 255 / .74) 64%,
+                     rgb(255 255 255 / .38) 82%, transparent 100%);
+  --appBarColor: transparent;
+  --appBarBlurStrength: blur(14px) saturate(130%);
   --appBarBorder: none;
   --appBarSeamlessBlur: none;
   --drawerColor: #0d0d0d;
@@ -101,24 +104,53 @@ html, body, .backgroundContainer, .mainAnimatedPage, .pageContainer {
   background-color: var(--nf-ink) !important;
 }
 
-/* Header: frosted, translucent, fading into the billboard like Netflix.
-   It must stay transparent-with-blur; a solid bar cuts the hero title off. */
+/* Header: no block, no wide blur layer. A short scrim that reaches full
+   transparency before the hero copy starts, so the backdrop stays visible. */
 .skinHeader, .skinHeader-blurred, .skinHeader-withBackground,
 .headerTabs, .headerTabsInner, .appBar, .MuiAppBar-root {
-  background-color: transparent !important;
-  background-image: var(--headerColorGradient) !important;
+  background: transparent !important;
+  background-image: none !important;
   border: 0 !important;
   box-shadow: none !important;
-  -webkit-backdrop-filter: blur(16px) saturate(145%);
-  backdrop-filter: blur(16px) saturate(145%);
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  overflow: visible;
 }
 
-.mainDrawer { background-color: #0d0d0d; }
+/* The upstream frosted layer is masked to the bar, which is what produced
+   the hard rectangle over the artwork. Turn it off. */
+.skinHeader-blurred::after { display: none !important; }
+
+/* Soft fade at the top of the page, ending well above the title. */
+.skinHeader::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: clamp(92px, 10.5vh, 116px);
+  background: linear-gradient(180deg,
+    rgb(0 0 0 / .58) 0%,
+    rgb(0 0 0 / .34) 42%,
+    rgb(0 0 0 / .12) 74%,
+    transparent 100%);
+  pointer-events: none;
+}
 
 .headerTabs.semiTransparent, .skinHeader.semiTransparent {
-  background-color: rgb(0 0 0 / .58) !important;
+  background-color: rgb(0 0 0 / .5) !important;
   background-image: none !important;
+  -webkit-backdrop-filter: blur(18px) saturate(120%);
   backdrop-filter: blur(18px) saturate(120%);
+}
+
+/* Frosted capsules for HOME / FAVORITES instead of one solid plate. */
+:is(.headerTabs, .headerTabsInner) :is(.emby-tab-button, .navButton, .MuiButton-root, .MuiButtonBase-root) {
+  background: rgb(255 255 255 / .085) !important;
+  border: 1px solid rgb(255 255 255 / .1) !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  backdrop-filter: blur(12px) saturate(150%);
 }
 
 /* Dialogs and popovers only.
