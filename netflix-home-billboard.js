@@ -1,4 +1,4 @@
-/* Jellyfin Web 12: Home carousel for up to ten top-rated movies from this year and the previous two. */
+/* Jellyfin Web 12: Home carousel for the top 2 movies this year and the top 8 last year. */
 (function () {
   'use strict';
   if (window.__nfElegantFinHomeBillboard) return;
@@ -61,11 +61,15 @@
   async function collect(s) {
     var now = new Date();
     var year = now.getFullYear();
-    var firstYear = year - 2;
+    var previousYear = year - 1;
     var today = year + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
-    var seen = new Set(), top = [], start = 0, limit = 100;
+    var seen = new Set(), start = 0, limit = 100;
+    var groups = new Map([
+      [year, { quota: 2, top: [] }],
+      [previousYear, { quota: 8, top: [] }]
+    ]);
     var options = {
-      IncludeItemTypes: 'Movie', Years: [year, year - 1, firstYear].join(','), Recursive: true,
+      IncludeItemTypes: 'Movie', Years: [year, previousYear].join(','), Recursive: true,
       Fields: 'Overview', SortBy: 'CommunityRating,ProductionYear,PremiereDate,SortName', SortOrder: 'Descending',
       Limit: limit, ImageTypeLimit: 1, EnableImageTypes: 'Backdrop,Thumb', EnableTotalRecordCount: true
     };
@@ -87,22 +91,28 @@
         if (!Number.isFinite(rating) || rating <= 0) return;
         var date = (String(item.PremiereDate || '').match(/^\d{4}-\d{2}-\d{2}(?=T|$)/) || [])[0];
         var releaseYear = Number(item.ProductionYear) || Number(date && date.slice(0, 4));
-        if (!Number.isInteger(releaseYear) || releaseYear < firstYear || releaseYear > year || (date && date > today)) return;
+        var group = groups.get(releaseYear);
+        if (!group || (date && date > today)) return;
         var release = date && Number(date.slice(0, 4)) === releaseYear ? date : String(releaseYear) + '-01-01';
-        top.push({ item: item, rating: rating, release: release });
+        group.top.push({ item: item, rating: rating, release: release });
       });
-      top.sort(rank);
-      top = top.slice(0, 10);
+      groups.forEach(function (group) {
+        group.top.sort(rank);
+        group.top = group.top.slice(0, group.quota);
+      });
       start += items.length;
       var total = Number(result.TotalRecordCount);
       if (!newIds || (total > 0 ? start >= total : items.length < limit)) break;
-      // The server sorts by rating first. A lower-rated last result means subsequent
-      // pages cannot beat fifth place; read through equal ratings to break ties.
+      // Stop only once both years are full and no later page can even tie either cutoff.
       var lastRating = Number(items[items.length - 1] && items[items.length - 1].CommunityRating);
-      if (top.length === 10 && Number.isFinite(lastRating) && lastRating > 0 && lastRating < top[9].rating) break;
+      if (Number.isFinite(lastRating) && lastRating > 0 && Array.from(groups.values()).every(function (group) {
+        return group.top.length === group.quota && lastRating < group.top[group.quota - 1].rating;
+      })) break;
     }
     if (!active(s)) return [];
-    // Shuffle only after choosing the ten highest-rated eligible films.
+    var top = [];
+    groups.forEach(function (group) { top = top.concat(group.top); });
+    // Shuffle playback order only after picking each year's highest-rated films.
     for (var i = top.length - 1; i > 0; i--) {
       var j = Math.floor(Math.random() * (i + 1));
       var entry = top[i]; top[i] = top[j]; top[j] = entry;
