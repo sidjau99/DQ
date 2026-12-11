@@ -208,9 +208,108 @@
     document.head.appendChild(style);
   }
 
+  /* Always load the layout split, even if the optional legacy skin is installed. */
+  function ensureResponsiveBillboardStyles() {
+    if (document.getElementById('nfHomeBillboardLayouts')) return;
+    var style = document.createElement('style');
+    style.id = 'nfHomeBillboardLayouts';
+    style.textContent = `
+#nfHomeBillboard .nfh-mobile-nav { display: none; }
+@media (max-width: 760px), (max-height: 500px) and (pointer: coarse) {
+  #nfHomeBillboard {
+    --nfh-mobile-pad: clamp(14px, 4.6vw, 24px);
+    min-height: 0;
+    display: block;
+    padding: clamp(126px, 39vw, 210px) var(--nfh-mobile-pad) 2px;
+    margin: 0 0 12px;
+  }
+  #nfHomeBillboard .nfh-art {
+    background-size: 100% auto;
+    background-position: center top;
+  }
+  #nfHomeBillboard::before {
+    background: linear-gradient(to bottom, transparent 0%, rgb(0 0 0 / .10) 64px,
+      rgb(0 0 0 / .65) clamp(125px, 39vw, 218px), #000 clamp(177px, 56vw, 435px));
+  }
+  #nfHomeBillboard .nfh-copy { width: 100%; }
+  #nfHomeBillboard .nfh-kicker { font-size: .66rem; }
+  #nfHomeBillboard .nfh-kicker b { font-size: .92rem; }
+  #nfHomeBillboard .nfh-copy h2 {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    text-wrap: wrap;
+    font-size: clamp(1.38rem, 6.1vw, 2rem);
+    line-height: 1.12;
+    margin: .24em 0 .26em;
+  }
+  #nfHomeBillboard .nfh-meta { font-size: .78rem; margin: .35rem 0; }
+  #nfHomeBillboard .nfh-overview { font-size: .85rem; -webkit-line-clamp: 2; margin-top: .38rem; }
+  #nfHomeBillboard .nfh-actions {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: .7rem;
+  }
+  #nfHomeBillboard .nfh-actions a {
+    justify-content: center;
+    min-height: 44px;
+    padding: 6px 8px;
+    font-size: .86rem;
+    text-align: center;
+  }
+  #nfHomeBillboard .nfh-arrow, #nfHomeBillboard .nfh-nav { display: none; }
+  #nfHomeBillboard .nfh-mobile-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    position: relative;
+    z-index: 2;
+    width: fit-content;
+    margin: 4px auto 0;
+  }
+  #nfHomeBillboard .nfh-mobile-nav button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: #fff;
+    font: inherit;
+    font-size: 1.2rem;
+    cursor: pointer;
+  }
+  #nfHomeBillboard .nfh-mobile-nav button:hover { background: #232323; }
+  #nfHomeBillboard .nfh-mobile-position {
+    display: block;
+    min-width: 3.5rem;
+    color: #dedede;
+    font-size: .77rem;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+}
+@media (max-height: 500px) and (pointer: coarse) and (orientation: landscape) {
+  #nfHomeBillboard { padding-top: 42px; }
+  #nfHomeBillboard .nfh-art { background-size: cover; background-position: center 28%; }
+  #nfHomeBillboard .nfh-overview { display: none; }
+}
+`;
+    // Keep these component rules ahead of older optional skins regardless of load order.
+    style.textContent = style.textContent.replace(/#nfHomeBillboard/g, '#nfHomeBillboard[data-nfh-layouts]');
+    document.head.appendChild(style);
+  }
+
   function mount(s, slides) {
     var box = document.createElement('section');
     box.id = 'nfHomeBillboard';
+    box.setAttribute('data-nfh-layouts', '');
     box.setAttribute('aria-label', 'Pilihan dari koleksi');
     box.style.touchAction = 'pan-y pinch-zoom';
     box.innerHTML = '<div class="nfh-art" aria-hidden="true"></div><div class="nfh-art" aria-hidden="true"></div><div class="nfh-copy">' +
@@ -227,7 +326,7 @@
     var index = 0, paused = motion.matches, hovering = false, dots = [];
     var nav = q('.nfh-nav'), play = q('.nfh-play'), info = q('.nfh-info');
     nav.style.zIndex = '2';
-    var pause;
+    var pauseButtons = [], mobilePosition = null;
     var layers = box.querySelectorAll('.nfh-art'), front = 0, fade = null, copyFade = null;
     var copy = q('.nfh-copy'), rendered = false;
     var gesture = null, ignoreClicksUntil = 0;
@@ -264,6 +363,10 @@
       backdropLink.href = play.href = info.href = detail(s, item);
       backdropLink.setAttribute('aria-label', 'Buka detail: ' + item.Name);
       dots.forEach(function (dot, k) { dot.setAttribute('aria-current', k === i ? 'true' : 'false'); });
+      if (mobilePosition) {
+        mobilePosition.textContent = (i + 1) + ' / ' + slides.length;
+        mobilePosition.setAttribute('aria-label', 'Slide ' + (i + 1) + ' dari ' + slides.length);
+      }
     }
     play.addEventListener('click', function (event) {
       var item = slides[index].item;
@@ -285,12 +388,44 @@
         button.addEventListener('click', function () { render(i); restart(); });
         nav.appendChild(button); dots.push(button);
       });
-      pause = document.createElement('button');
-      pause.type = 'button';
-      pause.className = 'nfh-pause';
-      function label() { pause.textContent = paused ? '▶' : 'Ⅱ'; pause.setAttribute('aria-label', paused ? 'Putar slide otomatis' : 'Jeda slide otomatis'); }
-      pause.addEventListener('click', function () { paused = !paused; label(); restart(); });
-      label(); nav.appendChild(pause);
+      function labelPause() {
+        pauseButtons.forEach(function (button) {
+          button.textContent = paused ? '▶' : 'Ⅱ';
+          button.setAttribute('aria-label', paused ? 'Putar slide otomatis' : 'Jeda slide otomatis');
+        });
+      }
+      function addPause(parent) {
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'nfh-pause';
+        button.addEventListener('click', function () { paused = !paused; labelPause(); restart(); });
+        parent.appendChild(button);
+        pauseButtons.push(button);
+      }
+      function addMobileStep(parent, direction, glyph, label) {
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = glyph;
+        button.setAttribute('aria-label', label);
+        button.addEventListener('click', function () {
+          render((index + direction + slides.length) % slides.length);
+          restart();
+        });
+        parent.appendChild(button);
+      }
+      addPause(nav);
+      var mobileNav = document.createElement('div');
+      mobileNav.className = 'nfh-mobile-nav';
+      mobileNav.setAttribute('role', 'group');
+      mobileNav.setAttribute('aria-label', 'Kontrol carousel');
+      addMobileStep(mobileNav, -1, '‹', 'Slide sebelumnya');
+      mobilePosition = document.createElement('span');
+      mobilePosition.className = 'nfh-mobile-position';
+      mobileNav.appendChild(mobilePosition);
+      addMobileStep(mobileNav, 1, '›', 'Slide berikutnya');
+      addPause(mobileNav);
+      labelPause();
+      box.appendChild(mobileNav);
     }
     if (slides.length > 1) {
       // Prev / next arrows over the artwork.
@@ -316,7 +451,7 @@
       box.addEventListener('pointerdown', function (ev) {
         if (ev.pointerType !== 'touch' || !ev.isPrimary) return;
         ignoreClicksUntil = 0;
-        if (ev.target.closest('.nfh-actions, .nfh-nav')) return;
+        if (ev.target.closest('.nfh-actions, .nfh-nav, .nfh-mobile-nav, .nfh-arrow')) return;
         gesture = { id: ev.pointerId, x: ev.clientX, y: ev.clientY };
       });
       box.addEventListener('pointerup', function (ev) {
@@ -346,6 +481,7 @@
     s.box = box;
     s.host.insertBefore(box, s.host.firstChild);
     ensureBillboardStyles(box);
+    ensureResponsiveBillboardStyles();
     restart();
   }
 
