@@ -31,3 +31,10 @@
   margin-top: 0;
   padding-top: var(--dq-movie-logo-gap);
 }
+
+/* ElegantFin bottom-aligns the grid, and Jellyfin lets it grow to fill the
+   ribbon. Size the grid to the metadata and start at the logo-facing edge. */
+.layout-desktop #itemDetailPage:has(> .detailLogo:not(.hide)) .detailRibbon:has(.mainDetailButtons [data-type="Movie"]) > .infoWrapper {
+  flex: 0 0 auto;
+  align-content: start;
+}
