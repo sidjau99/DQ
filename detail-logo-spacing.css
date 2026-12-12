@@ -1,6 +1,33 @@
-/* Optional ElegantFin add-on. Load after the theme in Jellyfin Custom CSS.
-   Lower only the desktop title artwork. The metadata and controls stay put.
-   The stock offset is 11em; smaller values bring the logo closer to the year. */
-.layout-desktop #itemDetailPage .detailLogo:not(.hide) {
-  --clearLogoBottomSpace: 5em;
+/* ElegantFin: compact desktop movie details. Load after the theme.
+   The logo ends at the backdrop edge; the ribbon below it sizes to its content.
+   Adjust --dq-movie-logo-gap to change the space above the year/runtime. */
+.layout-desktop #itemDetailPage:has(> .detailLogo:not(.hide)):has(.mainDetailButtons [data-type="Movie"]) {
+  --dq-movie-logo-gap: 16px;
+  --dq-movie-logo-height: 25vh;
+}
+
+/* Keep the artwork over the backdrop but anchor its bottom in normal flow.
+   A negative top margin cancels only the logo's own height, not the ribbon's. */
+.layout-desktop #itemDetailPage:has(.mainDetailButtons [data-type="Movie"]) > .detailLogo:not(.hide) {
+  position: relative;
+  inset: auto;
+  height: var(--dq-movie-logo-height);
+  margin: calc(0px - var(--dq-movie-logo-height)) auto 0;
+  transform: none;
+  background-position: center bottom;
+  pointer-events: none;
+}
+
+.layout-desktop #itemDetailPage:has(.mainDetailButtons [data-type="Movie"]) > .detailLogo:not(.hide) ~ .detailPageWrapperContainer {
+  min-height: 0;
+  margin-top: 0;
+  padding-top: 0;
+}
+
+.layout-desktop #itemDetailPage:has(> .detailLogo:not(.hide)) .detailPagePrimaryContainer > .detailRibbon:has(.mainDetailButtons [data-type="Movie"]) {
+  box-sizing: border-box;
+  height: auto;
+  min-height: 0;
+  margin-top: 0;
+  padding-top: var(--dq-movie-logo-gap);
 }
