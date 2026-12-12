@@ -1,0 +1,6 @@
+/* Optional ElegantFin add-on. Load after the theme in Jellyfin Custom CSS.
+   Lower only the desktop title artwork. The metadata and controls stay put.
+   The stock offset is 11em; smaller values bring the logo closer to the year. */
+.layout-desktop #itemDetailPage .detailLogo:not(.hide) {
+  --clearLogoBottomSpace: 5em;
+}
