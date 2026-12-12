@@ -1,6 +1,5 @@
-/* Jellyfin 12 — ElegantFin, black / graphite / red palette.
-   Palette variables only. No layout, no new selectors, no JS.
-   Stack the same four upstream imports you already use. */
+/* Jellyfin 12 — ElegantFin base theme: black / graphite / red palette
+   and compact movie metadata on desktop. No separate spacing add-on needed. */
 
 @import url("https://cdn.jsdelivr.net/gh/lscambo13/ElegantFin@main/Theme/ElegantFin-jellyfin-theme-build-latest-minified.css");
 @import url("https://cdn.jsdelivr.net/gh/lscambo13/ElegantFin@main/Theme/assets/add-ons/media-bar-plugin-support-latest-min.css");
@@ -81,7 +80,39 @@
 
 /* Login card: the stock ElegantFin rule hard-codes a navy tint
    (rgba(30,40,54,.7)), which cannot be reached through a variable.
-   This is the only selector in the file, and it only swaps that colour. */
+   Keep its size and layout; only replace that colour. */
 #loginPage .padded-left.padded-right.padded-bottom-page {
   background: rgb(22 22 22 / .74);
+}
+
+/* Desktop movie details: anchor the logo at the actual end of the backdrop,
+   then let the metadata ribbon take its natural height. Loaded by the base CSS. */
+:root.layout-desktop #itemDetailPage:has(> .detailLogo:not(.hide)):has(:is(.btnPlaystate[data-type="Movie" i], .detailImageContainer .cardImageIcon.movie)) {
+  --dq-movie-logo-gap: 12px;
+  --dq-movie-logo-height: 25vh;
+
+  & > .detailLogo:not(.hide) {
+    position: relative !important;
+    inset: auto !important;
+    height: var(--dq-movie-logo-height) !important;
+    margin: calc(0px - var(--dq-movie-logo-height)) auto 0 !important;
+    transform: none !important;
+    background-position: center bottom !important;
+    pointer-events: none;
+  }
+
+  & > .detailPageWrapperContainer > .detailPagePrimaryContainer > .detailRibbon {
+    box-sizing: border-box;
+    height: auto !important;
+    min-height: 0 !important;
+    margin-top: 0 !important;
+    padding-top: var(--dq-movie-logo-gap) !important;
+  }
+
+  & .detailRibbon > .infoWrapper {
+    flex: 0 0 auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    align-content: start !important;
+  }
 }
