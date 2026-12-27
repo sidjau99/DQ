@@ -1,72 +1,60 @@
-# Jellyfin 12 — Black & Red palette
+# Tema Jellyfin 12 — Hitam, Grafit & Merah
 
-Tema Jellyfin 12 berbasis **ElegantFin + ElegantFin JF12 modern + classic-navbar + media-bar**.
-Isi repo ini hanya menambahkan satu hal di atas stack tersebut: **palet warna** hitam / grafit / merah.
-Tidak ada perubahan layout, ukuran, radius, posisi, maupun JavaScript.
+Tema Jellyfin Web berbasis ElegantFin dan ElegantFin JF12 Modern. Tema ini memakai palet hitam, grafit, dan merah, serta merapikan jarak logo film ke metadata pada tampilan desktop.
 
-## Yang dipakai sekarang
+## Pemasangan
 
-Custom CSS = keempat import upstream + satu blok `:root` warna:
+1. Buka **Dashboard → Branding → Custom CSS code**. Salin konfigurasi lama sebagai cadangan.
+2. Tempel satu baris berikut, lalu klik **Save**. File ini sudah mengimpor empat stylesheet ElegantFin yang diperlukan. Jangan tambahkan impor yang sama lagi. Jika mempertahankan aturan CSS lain, letakkan semua `@import` di atas aturan tersebut.
+
+   ```css
+   @import url("https://cdn.jsdelivr.net/gh/sidjau99/DQ@27b09a5dc0b583839053545eefab9d75d143c31c/netflix-blackred-colors.css");
+   ```
+
+3. Di Jellyfin Web pada komputer, buka **Preferences → Display**. Pilih **Display mode: Desktop**, bukan **Desktop (Legacy)**, dan gunakan **Theme: Dark**. Pastikan **Disable server-provided custom CSS code** tidak dicentang.
+4. Kembali ke Home dan muat ulang halaman (`Ctrl+R`). Jika tema tampil default di browser lain, cek pengaturan **Display** di browser itu juga. Tidak perlu mengubah konfigurasi jaringan atau me-restart server.
+
+URL di atas menunjuk ke commit tertentu agar versi file tema DQ tidak berubah karena pembaruan atau cache cabang `main`. File tersebut masih memuat stylesheet ElegantFin dari cabang `main` upstream, jadi pemasangan tema tetap memerlukan akses ke jsDelivr.
+
+## Carousel Home (opsional)
+
+Tambahkan impor berikut di bawah impor tema utama, sebelum aturan CSS lain:
 
 ```css
-@import url("https://cdn.jsdelivr.net/gh/lscambo13/ElegantFin@main/Theme/ElegantFin-jellyfin-theme-build-latest-minified.css");
-@import url("https://cdn.jsdelivr.net/gh/lscambo13/ElegantFin@main/Theme/assets/add-ons/media-bar-plugin-support-latest-min.css");
-@import url("https://cdn.jsdelivr.net/gh/mihaif7/elegantfin-jf12@main/Theme/ElegantFin-jf12-modern-latest.css");
-@import url("https://cdn.jsdelivr.net/gh/mihaif7/elegantfin-jf12@main/Theme/assets/add-ons/classic-navbar-latest.css");
-
-@import url("https://cdn.jsdelivr.net/gh/sidjau99/DQ@43adb8ddbee000e42fa040f9f992737e05fd2fab/netflix-blackred-colors.css");
+@import url("https://cdn.jsdelivr.net/gh/sidjau99/DQ@27b09a5dc0b583839053545eefab9d75d143c31c/netflix-home-billboard.css");
 ```
 
-`netflix-blackred-colors.css` sudah memuat keempat import upstream, jadi bisa juga dipakai sebagai satu-satunya baris Custom CSS.
+1. Buka [netflix-home-billboard.js](https://cdn.jsdelivr.net/gh/sidjau99/DQ@27b09a5dc0b583839053545eefab9d75d143c31c/netflix-home-billboard.js) dan salin **seluruh isi file**.
+2. Buka **Dashboard → Plugins → JavaScript Injector**. Edit entri Home Billboard yang sudah ada, atau buat satu jika belum ada. Tempel kode ke kolom **JavaScript code**, bukan URL atau tag `<script>`. Pastikan entri aktif, lalu **Save**.
+3. Kembali ke **Home** dan muat ulang biasa (`Ctrl+R`). CSS carousel saja tidak membuat carousel muncul.
 
-Kalau memakai carousel Home, tambahkan satu baris setelahnya:
+## Backdrop halaman detail (opsional)
 
-```css
-@import url("https://cdn.jsdelivr.net/gh/sidjau99/DQ@<commit>/netflix-home-billboard.css");
-```
+[nf-detail-backdrop.js](https://cdn.jsdelivr.net/gh/sidjau99/DQ@27b09a5dc0b583839053545eefab9d75d143c31c/nf-detail-backdrop.js) bisa diaktifkan terpisah melalui JavaScript Injector. Tema utama tidak membutuhkan kedua skrip ini.
 
-dan dua script berikut di Custom JavaScript / File Transformation:
+Jangan impor `detail-logo-spacing.css` bersamaan dengan tema utama. Penyesuaian logo dan metadata film di desktop sudah ada di file utama.
 
-```js
-// https://cdn.jsdelivr.net/gh/sidjau99/DQ@<commit>/netflix-home-billboard.js
-// https://cdn.jsdelivr.net/gh/sidjau99/DQ@<commit>/nf-detail-backdrop.js
-```
+## Jika tampilan kembali ke default
 
-## Palet
+1. **Cek mode tampilan dulu.** Jika berubah ke **Desktop (Legacy)**, pilih kembali **Desktop**, lalu muat ulang.
+2. **Cek isi yang disajikan server.** Buka `/Branding/Css` pada alamat Jellyfin yang sama (sertakan Base URL jika ada). Jika isinya satu baris `@import`, itu normal: endpoint ini menyajikan konfigurasi yang disimpan, bukan isi file CDN. Jika kosong, simpan ulang Custom CSS di Branding.
+3. **Cek unduhan di browser yang bermasalah.** Buka **DevTools → Network**, muat ulang, lalu cari `netflix-blackred-colors.css` dan file ElegantFin. Respons dari `/Branding/Css` tidak menjamin browser berhasil mengunduh file CDN. Jika unduhan gagal, cek pesan error di Network.
+4. **Jika yang hilang hanya carousel**, periksa `window.__nfElegantFinHomeBillboard === true` di Console pada tab Home. Jika `false`, periksa entri injektor dan pastikan kode skrip tersimpan. Jika `true` tetapi carousel tidak tampil, cek apakah Media Bar atau billboard lama sudah tampil: skrip ini menghindari dua banner aktif sekaligus.
 
-| Variable | Nilai | Dipakai untuk |
-| --- | --- | --- |
-| `--nf-bg` | `#000` | latar halaman, drawer, gradient dasar |
-| `--nf-panel` | `#1a1a1a` | panel, selector, kartu |
-| `--nf-card` | `#171717` | isi kartu |
-| `--nf-line` | `#2a2a2a` | border, divider |
-| `--nf-text` | `#f2f2f2` | teks utama |
-| `--nf-gray` | `#9c9c9c` | teks sekunder |
-| `--nf-red` | `#e50914` | aksen (accent, progress, tombol submit) |
-| `--nf-red-hi` | `#f6121d` | hover aksen |
-| `--headerColor` | `rgb(0 0 0 / .34)` | tint header (translucent, blur tetap milik upstream) |
+## Palet utama
 
-Ubah nilai di blok `:root` kalau mau nuansa lain; jangan menambah selector.
+| Bagian | Warna |
+| --- | --- |
+| Latar | `#000` |
+| Panel dan kartu | `#1a1a1a` / `#171717` |
+| Garis pemisah | `#2a2a2a` |
+| Teks utama dan sekunder | `#f2f2f2` / `#9c9c9c` |
+| Aksen dan hover | `#e50914` / `#f6121d` |
 
-## Isi repo
-
-| File | Wajib? | Keterangan |
-| --- | --- | --- |
-| `netflix-blackred-colors.css` | ya | palet hitam / grafit / merah. Hanya variabel `:root`, tanpa selector tambahan |
-| `netflix-home-billboard.css` | opsional | hanya selector `#nfHomeBillboard`; wajib kalau memakai script carousel |
-| `netflix-home-billboard.js` | opsional | carousel Home (slide backdrop, Play / More Info, dots) |
-| `nf-detail-backdrop.js` | opsional | memasang backdrop halaman detail dengan `tag` benar + fallback poster blur |
-| `README.md` | — | dokumen ini |
-
-Kalau hanya ingin warna, pakai `netflix-blackred-colors.css` saja. Dua script tidak menyentuh layout: billboard hanya menambah elemen di Home, backdrop hanya melukis `#itemBackdrop`.
-
-## Catatan
-
-- Header transparan + blur adalah perilaku upstream; file warna hanya menyetel `--headerColor`, `--headerBackground`, `--headerColorGradient`, dan `--appBarColor`.
-- Logo Jellyfin yang aslinya gradasi violet/biru akan tetap violet kalau tidak ada aturan `filter: grayscale(1)`. File palet sengaja tidak memuat aturan itu (strict palette-only). Tambahkan satu baris berikut kalau ingin monokrom:
+Logo Jellyfin bawaan bisa tetap berwarna ungu/biru. Untuk membuatnya monokrom, tambahkan aturan berikut **setelah** semua impor CSS:
 
 ```css
 :is(.headerLogo, .headerLogoImage, .headerLogo img) { filter: grayscale(1) brightness(1.45) contrast(1.06); }
 ```
 
-- jsDelivr meng-cache branch `@main` sampai ~7 hari. Untuk hasil instan pakai commit SHA seperti contoh di atas, atau purge lewat `jsdelivr.com/tools/purge`.
+Untuk mengembalikan tampilan sebelumnya, pulihkan salinan Custom CSS lama dan nonaktifkan add-on yang baru ditambahkan.
