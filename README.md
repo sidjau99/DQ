@@ -24,7 +24,11 @@ Tambahkan impor berikut di bawah impor tema utama, sebelum aturan CSS lain:
 @import url("https://cdn.jsdelivr.net/gh/sidjau99/DQ@27b09a5dc0b583839053545eefab9d75d143c31c/netflix-home-billboard.css");
 ```
 
-1. Buka [netflix-home-billboard.js](https://cdn.jsdelivr.net/gh/sidjau99/DQ@27b09a5dc0b583839053545eefab9d75d143c31c/netflix-home-billboard.js) dan salin **seluruh isi file**.
+**URL langsung JavaScript — Home Carousel**
+
+<https://raw.githubusercontent.com/sidjau99/DQ/main/netflix-home-billboard.js>
+
+1. Buka URL di atas dan salin **seluruh isi file**. Versi ini memperbaiki carousel yang hilang saat menu profil dibuka. Jika sebelumnya sudah menempel kode lama, ganti seluruh isinya dengan versi baru.
 2. Buka **Dashboard → Plugins → JavaScript Injector**. Edit entri Home Billboard yang sudah ada, atau buat satu jika belum ada. Tempel kode ke kolom **JavaScript code**, bukan URL atau tag `<script>`. Pastikan entri aktif, lalu **Save**.
 3. Kembali ke **Home** dan muat ulang biasa (`Ctrl+R`). CSS carousel saja tidak membuat carousel muncul.
 

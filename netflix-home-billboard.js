@@ -12,7 +12,12 @@
     var tab = new URLSearchParams(route[1] || '').get('tab');
     if (!/^(?:\/?|\/?home\/?)$/.test(route[0]) || (tab && tab !== '0')) return null;
     return Array.from(document.querySelectorAll('#homeTab .homeSectionsContainer, .homePage .homeSectionsContainer, #homePage .homeSectionsContainer')).find(function (host) {
-      return !host.closest('.hide, [hidden], #favoritesTab, [aria-hidden="true"]') && host.getClientRects().length;
+      if (host.closest('.hide, [hidden], #favoritesTab') || !host.getClientRects().length) return false;
+      // The profile menu can mark the app root aria-hidden while Home stays visible.
+      // Honor aria-hidden inside Home, not on an ancestor outside the Home page.
+      var page = host.closest('.homePage, #homePage, #homeTab');
+      var ariaHidden = host.closest('[aria-hidden="true"]');
+      return !ariaHidden || !page || !page.contains(ariaHidden);
     });
   }
 
